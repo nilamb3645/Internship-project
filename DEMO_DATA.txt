@@ -1,0 +1,84 @@
+# DEMO DATA SUMMARY
+
+## Demo data has been added to your Medical Store Management System!
+
+### INCLUDED DATA:
+
+#### 1. ADMIN USER
+- Username: admin
+- Password: admin123
+
+#### 2. SUPPLIERS (4)
+1. **MediCare Pharmaceuticals**
+   - Contact: Rajesh Kumar
+   - Phone: 9876543210
+   - Email: rajesh@medicare.com
+   - Location: Mumbai
+
+2. **HealthPlus Distributors**
+   - Contact: Priya Sharma
+   - Phone: 9876543211
+   - Email: priya@healthplus.com
+   - Location: Delhi
+
+3. **Global Meds Pvt Ltd**
+   - Contact: Amit Patel
+   - Phone: 9876543212
+   - Email: amit@globalmeds.com
+   - Location: Bangalore
+
+4. **Wellness Pharma Solutions**
+   - Contact: Sneha Reddy
+   - Phone: 9876543213
+   - Email: sneha@wellness.com
+   - Location: Hyderabad
+
+#### 3. MEDICINES (12)
+1. Paracetamol 500mg - 500 units - Rs.5.00
+2. Aspirin 75mg - 300 units - Rs.8.50
+3. Amoxicillin 250mg - 200 units - Rs.15.00
+4. Ibuprofen 400mg - 250 units - Rs.12.00
+5. Cetirizine 10mg - 400 units - Rs.6.50
+6. Omeprazole 20mg - 150 units - Rs.18.00
+7. Metformin 500mg - 350 units - Rs.10.00
+8. Atorvastatin 10mg - 180 units - Rs.22.00
+9. Vitamin D3 1000IU - 8 units (LOW STOCK) - Rs.14.00
+10. Cough Syrup 100ml - 5 units (LOW STOCK) - Rs.45.00
+11. Multivitamin Tablets - 120 units - Rs.25.00
+12. Antacid Suspension - 90 units - Rs.35.00
+
+#### 4. SALES TRANSACTIONS (3)
+1. **Rahul Verma** - Rs.82.50
+   - Paracetamol 500mg x 10
+   - Cetirizine 10mg x 5
+
+2. **Anjali Singh** - Rs.225.00
+   - Amoxicillin 250mg x 15
+
+3. **Vikram Malhotra** - Rs.146.00
+   - Ibuprofen 400mg x 8
+   - Multivitamin Tablets x 2
+
+### FEATURES TO TEST:
+
+1. **Dashboard**: See statistics with real data
+2. **Medicines**: View 12 medicines, 2 with low stock alerts
+3. **Sales**: View 3 past transactions
+4. **Suppliers**: See 4 suppliers with complete info
+5. **Reports**: Generate sales and stock reports with actual data
+
+### TO RECREATE DEMO DATA:
+
+Run: `python create_demo_data.py`
+
+This will reset all data to demo state.
+
+### START THE APPLICATION:
+
+Double-click: `START.bat`
+
+Or run: `python app_simple.py`
+
+Login with: admin / admin123
+
+Enjoy exploring your Medical Store Management System with real demo data!

@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "MediCare Pharmaceuticals",
+    "contact_person": "Rajesh Kumar",
+    "phone": "9876543210",
+    "email": "rajesh@medicare.com",
+    "address": "123 Medical Street, Mumbai, Maharashtra - 400001",
+    "created_at": "2026-01-18T14:07:03.366883"
+  },
+  {
+    "id": 2,
+    "name": "HealthPlus Distributors",
+    "contact_person": "Priya Sharma",
+    "phone": "9876543211",
+    "email": "priya@healthplus.com",
+    "address": "456 Pharma Road, Delhi - 110001",
+    "created_at": "2026-01-18T14:07:03.366883"
+  },
+  {
+    "id": 3,
+    "name": "Global Meds Pvt Ltd",
+    "contact_person": "Amit Patel",
+    "phone": "9876543212",
+    "email": "amit@globalmeds.com",
+    "address": "789 Healthcare Avenue, Bangalore - 560001",
+    "created_at": "2026-01-18T14:07:03.366883"
+  },
+  {
+    "id": 4,
+    "name": "Wellness Pharma Solutions",
+    "contact_person": "Sneha Reddy",
+    "phone": "9876543213",
+    "email": "sneha@wellness.com",
+    "address": "321 Medicine Lane, Hyderabad - 500001",
+    "created_at": "2026-01-18T14:07:03.366883"
+  }
+]

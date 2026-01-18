@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "customer_name": "Rahul Verma",
+    "customer_phone": "9988776655",
+    "items": [
+      {
+        "medicine_id": "1",
+        "medicine_name": "Paracetamol 500mg",
+        "quantity": 10,
+        "price": 5.0,
+        "gst_rate": 12.0,
+        "gst_amount": 6.0,
+        "total": 56.0
+      },
+      {
+        "medicine_id": "5",
+        "medicine_name": "Cetirizine 10mg",
+        "quantity": 5,
+        "price": 6.5,
+        "gst_rate": 12.0,
+        "gst_amount": 3.9,
+        "total": 36.4
+      }
+    ],
+    "subtotal": 82.5,
+    "total_gst": 9.9,
+    "discount": 0,
+    "total_amount": 92.4,
+    "date": "2026-01-16T14:07:03.373847",
+    "created_by": 1
+  },
+  {
+    "id": 2,
+    "customer_name": "Anjali Singh",
+    "customer_phone": "9988776656",
+    "items": [
+      {
+        "medicine_id": "3",
+        "medicine_name": "Amoxicillin 250mg",
+        "quantity": 15,
+        "price": 15.0,
+        "gst_rate": 12.0,
+        "gst_amount": 27.0,
+        "total": 252.0
+      }
+    ],
+    "subtotal": 225.0,
+    "total_gst": 27.0,
+    "discount": 10.0,
+    "total_amount": 242.0,
+    "date": "2026-01-17T14:07:03.374139",
+    "created_by": 1
+  },
+  {
+    "id": 3,
+    "customer_name": "Vikram Malhotra",
+    "customer_phone": "9988776657",
+    "items": [
+      {
+        "medicine_id": "4",
+        "medicine_name": "Ibuprofen 400mg",
+        "quantity": 8,
+        "price": 12.0,
+        "gst_rate": 12.0,
+        "gst_amount": 11.52,
+        "total": 107.52
+      },
+      {
+        "medicine_id": "8",
+        "medicine_name": "Insulin Injection 100IU",
+        "quantity": 2,
+        "price": 350.0,
+        "gst_rate": 5.0,
+        "gst_amount": 35.0,
+        "total": 735.0
+      }
+    ],
+    "subtotal": 796.0,
+    "total_gst": 46.52,
+    "discount": 20.0,
+    "total_amount": 822.52,
+    "date": "2026-01-18T14:07:03.374139",
+    "created_by": 1
+  }
+]

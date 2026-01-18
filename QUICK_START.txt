@@ -1,0 +1,117 @@
+# 🚀 QUICK START - Medical Store Management System
+
+## ▶️ HOW TO RUN
+
+**Double-click:** `START.bat`
+
+**Or manually:**
+```bash
+python app_simple.py
+```
+
+---
+
+## 🔑 LOGIN
+
+**URL:** http://localhost:5000  
+**Username:** `admin`  
+**Password:** `admin123`
+
+---
+
+## 📋 MAIN FEATURES
+
+### 1️⃣ Dashboard
+- View statistics
+- Quick actions
+- Recent sales
+- Alerts
+
+### 2️⃣ Medicines
+- Add new medicine
+- Edit/Delete medicine
+- View inventory
+- Track expiry dates
+
+### 3️⃣ Sales
+- Create new sale
+- Multiple items per sale
+- Auto stock deduction
+- Sales history
+
+### 4️⃣ Suppliers
+- Add suppliers
+- Manage contacts
+- Link to medicines
+
+### 5️⃣ Reports
+- Sales report (by date)
+- Stock report
+- Low stock alerts
+- Expired medicines
+
+---
+
+## 🎯 QUICK WORKFLOW
+
+### Add Medicine:
+1. Dashboard → Add Medicine
+2. Fill form (name, batch, expiry, price, quantity)
+3. Select supplier
+4. Save
+
+### Make Sale:
+1. Dashboard → New Sale
+2. Enter customer name
+3. Select medicine + quantity
+4. Add more items if needed
+5. Complete Sale
+
+### View Reports:
+1. Sidebar → Reports
+2. Choose Sales or Stock Report
+3. Filter by date (for sales)
+4. View analytics
+
+---
+
+## 💾 DATA LOCATION
+
+All data stored in: `data/` folder
+- users.json
+- medicines.json
+- suppliers.json
+- sales.json
+
+---
+
+## ⚠️ IMPORTANT NOTES
+
+✅ No MongoDB needed (file-based)  
+✅ Works offline  
+✅ Auto stock management  
+✅ Prevents expired medicine sales  
+✅ Low stock alerts (< 10 units)  
+
+---
+
+## 🔧 TROUBLESHOOTING
+
+**Can't login?**
+→ Visit: http://localhost:5000/init_admin
+
+**Port 5000 busy?**
+→ Close other apps or change port in app_simple.py
+
+**Data not saving?**
+→ Check data/ folder exists
+
+---
+
+## 📞 NEED HELP?
+
+Read: `HOW_IT_WORKS.md` for detailed explanation
+
+---
+
+**🎉 Enjoy your Medical Store Management System!**

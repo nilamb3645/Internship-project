@@ -1,0 +1,285 @@
+{% extends "base_enhanced.html" %}
+
+{% block title %}Stock Report - Medical Store Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-warehouse me-2"></i>Stock Report</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{{ url_for('reports') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Reports
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-0"><i class="fas fa-warehouse me-2"></i>Stock Report</h1>
+            <p class="text-muted mb-0">Complete inventory analysis and stock monitoring</p>
+        </div>
+        <div class="btn-group">
+            <button onclick="window.print()" class="btn btn-info">
+                <i class="fas fa-print me-2"></i>Print
+            </button>
+            <a href="{{ url_for('reports') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+        </div>
+    </div>
+</div>
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2" style="border-left: 4px solid #4e73df;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Medicines</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ medicines|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-pills fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2" style="border-left: 4px solid #f6c23e;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Low Stock</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ low_stock|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-danger shadow h-100 py-2" style="border-left: 4px solid #e74a3b;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Expired</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ expired|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar-times fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2" style="border-left: 4px solid #1cc88a;">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Good Stock</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ medicines|length - low_stock|length - expired|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts Section -->
+{% if low_stock or expired %}
+<div class="row mb-4">
+    {% if expired %}
+    <div class="col-md-6 mb-3">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-times me-2"></i>Expired Medicines</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Batch</th>
+                                <th>Expiry Date</th>
+                                <th>Quantity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for medicine in expired[:5] %}
+                            <tr>
+                                <td>{{ medicine['name'] }}</td>
+                                <td>{{ medicine['batch_number'] }}</td>
+                                <td>{{ medicine['expiry_date'] }}</td>
+                                <td>{{ medicine['quantity'] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if expired|length > 5 %}
+                <small class="text-muted">Showing 5 of {{ expired|length }} expired medicines</small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if low_stock %}
+    <div class="col-md-6 mb-3">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Low Stock Medicines</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Batch</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for medicine in low_stock[:5] %}
+                            <tr>
+                                <td>{{ medicine['name'] }}</td>
+                                <td>{{ medicine['batch_number'] }}</td>
+                                <td>{{ medicine['quantity'] }}</td>
+                                <td>
+                                    <span class="badge bg-warning">Low Stock</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if low_stock|length > 5 %}
+                <small class="text-muted">Showing 5 of {{ low_stock|length }} low stock medicines</small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- All Medicines Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Complete Stock Report</h5>
+    </div>
+    <div class="card-body">
+        {% if medicines %}
+        <div class="table-responsive">
+            <table class="table table-hover" id="stockReportTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Batch Number</th>
+                        <th>Expiry Date</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medicine in medicines %}
+                    <tr>
+                        <td><strong>{{ medicine['name'] }}</strong></td>
+                        <td>{{ medicine['batch_number'] }}</td>
+                        <td>
+                            {% set expiry_date = medicine['expiry_date'] %}
+                            <span class="{% if expiry_date < '2024-01-01' %}text-danger{% endif %}">
+                                {{ expiry_date }}
+                            </span>
+                        </td>
+                        <td>₹{{ "%.2f"|format(medicine['price']) }}</td>
+                        <td>
+                            <span class="badge {% if medicine['quantity'] < 10 %}bg-danger{% elif medicine['quantity'] < 50 %}bg-warning{% else %}bg-success{% endif %}">
+                                {{ medicine['quantity'] }}
+                            </span>
+                        </td>
+                        <td>
+                            {% set expiry_date = medicine['expiry_date'] %}
+                            {% if expiry_date < '2024-01-01' %}
+                                <span class="badge bg-danger">Expired</span>
+                            {% elif medicine['quantity'] < 10 %}
+                                <span class="badge bg-warning">Low Stock</span>
+                            {% else %}
+                                <span class="badge bg-success">Good</span>
+                            {% endif %}
+                        </td>
+                        <td>₹{{ "%.2f"|format(medicine['price'] * medicine['quantity']) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th colspan="6">Total Stock Value</th>
+                        <th>₹{{ "%.2f"|format(total_value) }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-warehouse fa-5x text-muted mb-4"></i>
+            <h4 class="text-muted">No medicines in stock</h4>
+            <p class="text-muted">Start by adding medicines to your inventory</p>
+            <a href="{{ url_for('add_medicine') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add Medicine
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+@media print {
+    .btn, .page-header .btn-group, .sidebar, .footer {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+    }
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+    body {
+        background: white !important;
+    }
+}
+</style>
+<script>
+$(document).ready(function() {
+    $('#stockReportTable').DataTable({
+        "pageLength": 25,
+        "order": [[ 0, "asc" ]],
+        "columnDefs": [
+            { "type": "date", "targets": 2 }
+        ]
+    });
+});
+</script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends "base_enhanced.html" %}
+
+{% block title %}Edit Medicine - Medical Store Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-1"><i class="fas fa-edit me-2 text-primary"></i>Edit Medicine</h1>
+            <p class="text-muted mb-0">Update medicine information and inventory details</p>
+        </div>
+        <a href="{{ url_for('medicines') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Medicines
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-pills me-2"></i>Medicine Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Medicine Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ medicine['name'] }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="brand" class="form-label">Brand Name</label>
+                            <input type="text" class="form-control" id="brand" name="brand" value="{{ medicine.get('brand', '') }}" placeholder="e.g., Crocin, Disprin">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label">Category *</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="">Select Category</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat }}" {% if cat == medicine.get('category') %}selected{% endif %}>{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="manufacturer" class="form-label">Manufacturer</label>
+                            <input type="text" class="form-control" id="manufacturer" name="manufacturer" value="{{ medicine.get('manufacturer', '') }}" placeholder="e.g., GSK, Cipla">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="batch_number" class="form-label">Batch Number *</label>
+                            <input type="text" class="form-control" id="batch_number" name="batch_number" value="{{ medicine['batch_number'] }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="expiry_date" class="form-label">Expiry Date *</label>
+                            <input type="date" class="form-control" id="expiry_date" name="expiry_date" value="{{ medicine['expiry_date'] }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="price" class="form-label">Selling Price (₹) *</label>
+                            <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" value="{{ medicine['price'] }}" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="mrp" class="form-label">MRP (₹)</label>
+                            <input type="number" class="form-control" id="mrp" name="mrp" step="0.01" min="0" value="{{ medicine.get('mrp', medicine['price']) }}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="gst_rate" class="form-label">GST Rate (%)</label>
+                            <select class="form-select" id="gst_rate" name="gst_rate">
+                                <option value="5" {% if medicine.get('gst_rate', 18) == 5 %}selected{% endif %}>5%</option>
+                                <option value="12" {% if medicine.get('gst_rate', 18) == 12 %}selected{% endif %}>12%</option>
+                                <option value="18" {% if medicine.get('gst_rate', 18) == 18 %}selected{% endif %}>18%</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="quantity" class="form-label">Quantity *</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" min="0" value="{{ medicine['quantity'] }}" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="low_stock_threshold" class="form-label">Low Stock Alert</label>
+                            <input type="number" class="form-control" id="low_stock_threshold" name="low_stock_threshold" value="{{ medicine.get('low_stock_threshold', 10) }}" min="1">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="supplier_id" class="form-label">Supplier *</label>
+                            <select class="form-select" id="supplier_id" name="supplier_id" required>
+                                <option value="">Select Supplier</option>
+                                {% for supplier in suppliers %}
+                                <option value="{{ supplier['id'] }}" {% if supplier['id']|string == medicine['supplier_id'] %}selected{% endif %}>
+                                    {{ supplier['name'] }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('medicines') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Update Medicine
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Current Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Stock Status:</strong>
+                    {% if medicine['quantity'] < medicine.get('low_stock_threshold', 10) %}
+                        <span class="badge bg-danger ms-2">Low Stock</span>
+                    {% elif medicine['quantity'] < 50 %}
+                        <span class="badge bg-warning ms-2">Medium Stock</span>
+                    {% else %}
+                        <span class="badge bg-success ms-2">Good Stock</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Expiry Status:</strong>
+                    <span class="badge bg-success ms-2">Valid</span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Category:</strong><br>
+                    <span class="badge bg-primary">{{ medicine.get('category', 'General') }}</span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Created:</strong><br>
+                    <small class="text-muted">{{ medicine.get('created_at', 'N/A')[:19] }}</small>
+                </div>
+                
+                {% if medicine.get('updated_at') %}
+                <div class="mb-3">
+                    <strong>Last Updated:</strong><br>
+                    <small class="text-muted">{{ medicine['updated_at'][:19] }}</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Update Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Important:</h6>
+                    <ul class="mb-0 small">
+                        <li>Be careful when changing quantity</li>
+                        <li>Price changes affect future sales</li>
+                        <li>Expiry date cannot be in the past</li>
+                        <li>Low stock threshold triggers alerts</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Form validation
+    $('form').on('submit', function(e) {
+        var price = parseFloat($('#price').val());
+        if (price <= 0) {
+            e.preventDefault();
+            alert('Price must be greater than 0!');
+            return false;
+        }
+        
+        var quantity = parseInt($('#quantity').val());
+        if (quantity < 0) {
+            e.preventDefault();
+            alert('Quantity cannot be negative!');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

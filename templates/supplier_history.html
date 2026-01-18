@@ -1,0 +1,240 @@
+{% extends "base_enhanced.html" %}
+
+{% block title %}Supplier History - Medical Store Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-0"><i class="fas fa-history me-2"></i>{{ supplier['name'] if supplier else 'Unknown Supplier' }}</h1>
+            <p class="text-muted mb-0">Purchase history and profit analysis</p>
+        </div>
+        <div class="btn-group">
+            <a href="{{ url_for('add_purchase') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>New Purchase
+            </a>
+            <a href="{{ url_for('purchases') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Supplier Info -->
+{% if supplier %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-muted">Supplier Information</h6>
+                <p class="mb-1"><strong>Contact Person:</strong> {{ supplier['contact_person'] }}</p>
+                <p class="mb-1"><strong>Phone:</strong> {{ supplier['phone'] }}</p>
+                <p class="mb-1"><strong>Email:</strong> {{ supplier['email'] }}</p>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-muted">Address</h6>
+                <p class="mb-0">{{ supplier['address'] }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-icon" style="background: var(--primary-gradient);">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h3>{{ total_purchases }}</h3>
+            <p class="text-muted mb-0">Total Purchases</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-icon" style="background: var(--danger-gradient);">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <h3>₹{{ "%.0f"|format(total_cost) }}</h3>
+            <p class="text-muted mb-0">Total Investment</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-icon" style="background: var(--success-gradient);">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>₹{{ "%.0f"|format(total_profit_potential) }}</h3>
+            <p class="text-muted mb-0">Profit Potential</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-icon" style="background: var(--info-gradient);">
+                <i class="fas fa-percentage"></i>
+            </div>
+            <h3>{{ "%.1f"|format((total_profit_potential / total_cost * 100) if total_cost > 0 else 0) }}%</h3>
+            <p class="text-muted mb-0">Avg Profit Margin</p>
+        </div>
+    </div>
+</div>
+
+<!-- Purchase History Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-table me-2"></i>Purchase History & Profit Analysis</h5>
+    </div>
+    <div class="card-body">
+        {% if purchases %}
+        <div class="table-responsive">
+            <table class="table table-hover" id="historyTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Medicine</th>
+                        <th>Quantity</th>
+                        <th>Purchase Price</th>
+                        <th>Selling Price</th>
+                        <th>Profit/Unit</th>
+                        <th>Total Cost</th>
+                        <th>Profit Potential</th>
+                        <th>Margin %</th>
+                        <th>Invoice</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for purchase in purchases %}
+                    <tr>
+                        <td>{{ purchase['date'] }}</td>
+                        <td>{{ purchase.get('medicine_name', 'N/A') }}</td>
+                        <td>{{ purchase['quantity'] }}</td>
+                        <td>₹{{ "%.2f"|format(purchase['purchase_price']) }}</td>
+                        <td>₹{{ "%.2f"|format(purchase.get('selling_price', 0)) }}</td>
+                        <td>
+                            <span class="{% if purchase.get('profit_per_unit', 0) > 0 %}text-success{% else %}text-danger{% endif %}">
+                                ₹{{ "%.2f"|format(purchase.get('profit_per_unit', 0)) }}
+                            </span>
+                        </td>
+                        <td>₹{{ "%.2f"|format(purchase['total_cost']) }}</td>
+                        <td>
+                            <span class="{% if purchase.get('total_profit_potential', 0) > 0 %}text-success{% else %}text-danger{% endif %}">
+                                ₹{{ "%.2f"|format(purchase.get('total_profit_potential', 0)) }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if purchase.get('profit_margin', 0) > 20 %}bg-success{% elif purchase.get('profit_margin', 0) > 10 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ "%.1f"|format(purchase.get('profit_margin', 0)) }}%
+                            </span>
+                        </td>
+                        <td>{{ purchase.get('invoice_number', '-') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th colspan="6">Totals</th>
+                        <th>₹{{ "%.2f"|format(total_cost) }}</th>
+                        <th class="text-success">₹{{ "%.2f"|format(total_profit_potential) }}</th>
+                        <th>
+                            <span class="badge bg-info">
+                                {{ "%.1f"|format((total_profit_potential / total_cost * 100) if total_cost > 0 else 0) }}%
+                            </span>
+                        </th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-history fa-5x text-muted mb-4"></i>
+            <h4 class="text-muted">No Purchase History</h4>
+            <p class="text-muted">No purchases found for this supplier</p>
+            <a href="{{ url_for('add_purchase') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add First Purchase
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Profit Analysis -->
+{% if purchases %}
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Profit Analysis</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>High Margin (>20%)</span>
+                        <span class="text-success">{{ purchases|selectattr('profit_margin', 'gt', 20)|list|length }} items</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Medium Margin (10-20%)</span>
+                        <span class="text-warning">{{ purchases|selectattr('profit_margin', 'le', 20)|selectattr('profit_margin', 'gt', 10)|list|length }} items</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Low Margin (<10%)</span>
+                        <span class="text-danger">{{ purchases|selectattr('profit_margin', 'le', 10)|list|length }} items</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Recommendations</h6>
+            </div>
+            <div class="card-body">
+                {% set avg_margin = (total_profit_potential / total_cost * 100) if total_cost > 0 else 0 %}
+                {% if avg_margin > 25 %}
+                <div class="alert alert-success">
+                    <strong>Excellent!</strong> This supplier provides high-margin products.
+                </div>
+                {% elif avg_margin > 15 %}
+                <div class="alert alert-info">
+                    <strong>Good!</strong> Decent profit margins from this supplier.
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <strong>Review!</strong> Consider negotiating better prices or finding alternative suppliers.
+                </div>
+                {% endif %}
+                
+                <ul class="mb-0">
+                    <li>Focus on high-margin items for better profits</li>
+                    <li>Negotiate bulk discounts for regular purchases</li>
+                    <li>Monitor market prices regularly</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#historyTable').DataTable({
+        "pageLength": 25,
+        "order": [[ 0, "desc" ]],
+        "columnDefs": [
+            { "type": "date", "targets": 0 }
+        ]
+    });
+});
+</script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+{% endblock %}

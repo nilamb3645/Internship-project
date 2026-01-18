@@ -1,0 +1,192 @@
+{% extends "base_enhanced.html" %}
+
+{% block title %}Expiry Alert - Medical Store Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-0"><i class="fas fa-calendar-times me-2"></i>Expiry Alert</h1>
+            <p class="text-muted mb-0">Monitor expired and near-expiry medicines</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="stats-card">
+            <div class="stats-icon" style="background: var(--danger-gradient);">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <h3>{{ expired|length }}</h3>
+            <p class="text-muted mb-0">Expired Medicines</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stats-card">
+            <div class="stats-icon" style="background: var(--warning-gradient);">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>{{ near_expiry|length }}</h3>
+            <p class="text-muted mb-0">Expiring Soon (30 days)</p>
+        </div>
+    </div>
+</div>
+
+<!-- Expired Medicines -->
+{% if expired %}
+<div class="card mb-4">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0"><i class="fas fa-times-circle me-2"></i>Expired Medicines</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Action Required:</strong> These medicines have expired and should be removed from inventory immediately.
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Batch Number</th>
+                        <th>Expiry Date</th>
+                        <th>Quantity</th>
+                        <th>Value Lost</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medicine in expired %}
+                    <tr>
+                        <td><strong>{{ medicine['name'] }}</strong></td>
+                        <td>{{ medicine['batch_number'] }}</td>
+                        <td><span class="text-danger">{{ medicine['expiry_date'] }}</span></td>
+                        <td>{{ medicine['quantity'] }}</td>
+                        <td>₹{{ "%.2f"|format(medicine['price'] * medicine['quantity']) }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_medicine', medicine_id=medicine['id']) }}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Update
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th colspan="4">Total Value Lost</th>
+                        <th>₹{{ "%.2f"|format(total_expired_value) }}</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Near Expiry Medicines -->
+{% if near_expiry %}
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Medicines Expiring Soon (Next 30 Days)</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Attention:</strong> These medicines will expire within 30 days. Consider promotional pricing or return to supplier.
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Batch Number</th>
+                        <th>Expiry Date</th>
+                        <th>Days Left</th>
+                        <th>Quantity</th>
+                        <th>Value at Risk</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medicine in near_expiry %}
+                    <tr>
+                        <td><strong>{{ medicine['name'] }}</strong></td>
+                        <td>{{ medicine['batch_number'] }}</td>
+                        <td><span class="text-warning">{{ medicine['expiry_date'] }}</span></td>
+                        <td>
+                            <span class="badge bg-warning">Expiring Soon</span>
+                        </td>
+                        <td>{{ medicine['quantity'] }}</td>
+                        <td>₹{{ "%.2f"|format(medicine['price'] * medicine['quantity']) }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_medicine', medicine_id=medicine['id']) }}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Update
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th colspan="5">Total Value at Risk</th>
+                        <th>₹{{ "%.2f"|format(total_near_expiry_value) }}</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- No Issues -->
+{% if not expired and not near_expiry %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-check-circle fa-5x text-success mb-4"></i>
+        <h4 class="text-success">All Medicines are Fresh!</h4>
+        <p class="text-muted">No expired or near-expiry medicines found in your inventory.</p>
+        <a href="{{ url_for('medicines') }}" class="btn btn-success">
+            <i class="fas fa-pills me-2"></i>View All Medicines
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recommendations -->
+{% if expired or near_expiry %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Recommendations</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-danger">For Expired Medicines:</h6>
+                <ul>
+                    <li>Remove from inventory immediately</li>
+                    <li>Dispose according to regulations</li>
+                    <li>Update stock quantities to zero</li>
+                    <li>Contact supplier for return policy</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-warning">For Near-Expiry Medicines:</h6>
+                <ul>
+                    <li>Offer promotional discounts</li>
+                    <li>Prioritize in sales recommendations</li>
+                    <li>Check supplier return options</li>
+                    <li>Monitor daily for status changes</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

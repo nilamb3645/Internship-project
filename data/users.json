@@ -1,0 +1,9 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "password": "pbkdf2:sha256:600000$bqOAfUjFORlhlMo8$b4a09ca8afb5c1668569d67b85629ab3686d464fdd6ce1321dd523faa4968d5f",
+    "role": "admin",
+    "created_at": "2026-01-18T14:07:03.366883"
+  }
+]

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Sales - Medical Store Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-shopping-cart me-2"></i>Sales</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{{ url_for('new_sale') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>New Sale
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if sales %}
+        <div class="table-responsive">
+            <table class="table table-hover" id="salesTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer Name</th>
+                        <th>Phone</th>
+                        <th>Items</th>
+                        <th>Total Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td>{{ sale['date'][:19] }}</td>
+                        <td>{{ sale['customer_name'] }}</td>
+                        <td>{{ sale['customer_phone'] }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#saleModal{{ loop.index }}">
+                                {{ sale['items']|length }} items
+                            </button>
+                        </td>
+                        <td><strong>₹{{ "%.2f"|format(sale['total_amount']) }}</strong></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="printBill('{{ sale['id'] }}')">
+                                <i class="fas fa-print"></i> Print
+                            </button>
+                        </td>
+                    </tr>
+                    
+                    <!-- Sale Details Modal -->
+                    <div class="modal fade" id="saleModal{{ loop.index }}" tabindex="-1">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Sale Details - {{ sale['date'][:19] }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <strong>Customer:</strong> {{ sale['customer_name'] }}<br>
+                                            <strong>Phone:</strong> {{ sale['customer_phone'] }}
+                                        </div>
+                                        <div class="col-md-6 text-end">
+                                            <strong>Date:</strong> {{ sale['date'][:19] }}<br>
+                                            <strong>Total:</strong> ₹{{ "%.2f"|format(sale['total_amount']) }}
+                                        </div>
+                                    </div>
+                                    
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Medicine</th>
+                                                <th>Quantity</th>
+                                                <th>Price</th>
+                                                <th>Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for item in sale['items'] %}
+                                            <tr>
+                                                <td>{{ item['medicine_name'] }}</td>
+                                                <td>{{ item['quantity'] }}</td>
+                                                <td>₹{{ "%.2f"|format(item['price']) }}</td>
+                                                <td>₹{{ "%.2f"|format(item['total']) }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="table-light">
+                                                <th colspan="3">Total Amount</th>
+                                                <th>₹{{ "%.2f"|format(sale['total_amount']) }}</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-5x text-muted mb-4"></i>
+            <h4 class="text-muted">No sales found</h4>
+            <p class="text-muted">Start by making your first sale</p>
+            <a href="{{ url_for('new_sale') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Make First Sale
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#salesTable').DataTable({
+        "pageLength": 25,
+        "order": [[ 0, "desc" ]],
+        "columnDefs": [
+            { "orderable": false, "targets": 5 }
+        ]
+    });
+});
+
+function printBill(saleId) {
+    // This would typically open a print-friendly version of the bill
+    alert('Print functionality would be implemented here for sale ID: ' + saleId);
+}
+</script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+{% endblock %}

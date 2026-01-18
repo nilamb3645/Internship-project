@@ -1,0 +1,205 @@
+{% extends "base_enhanced.html" %}
+
+{% block title %}Add Medicine - Medical Store Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-1"><i class="fas fa-plus me-2 text-primary"></i>Add Medicine</h1>
+            <p class="text-muted mb-0">Add new medicine to inventory with complete details</p>
+        </div>
+        <a href="{{ url_for('medicines') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Medicines
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-pills me-2"></i>Medicine Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Medicine Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="brand" class="form-label">Brand Name</label>
+                            <input type="text" class="form-control" id="brand" name="brand" placeholder="e.g., Crocin, Disprin">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label">Category *</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="">Select Category</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat }}">{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="manufacturer" class="form-label">Manufacturer</label>
+                            <input type="text" class="form-control" id="manufacturer" name="manufacturer" placeholder="e.g., GSK, Cipla">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="batch_number" class="form-label">Batch Number *</label>
+                            <input type="text" class="form-control" id="batch_number" name="batch_number" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="expiry_date" class="form-label">Expiry Date *</label>
+                            <input type="date" class="form-control" id="expiry_date" name="expiry_date" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="price" class="form-label">Selling Price (₹) *</label>
+                            <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="purchase_price" class="form-label">Purchase Price (₹)</label>
+                            <input type="number" class="form-control" id="purchase_price" name="purchase_price" step="0.01" min="0" placeholder="Cost price">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="mrp" class="form-label">MRP (₹)</label>
+                            <input type="number" class="form-control" id="mrp" name="mrp" step="0.01" min="0">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="gst_rate" class="form-label">GST Rate (%)</label>
+                            <select class="form-select" id="gst_rate" name="gst_rate">
+                                <option value="5">5%</option>
+                                <option value="12" selected>12%</option>
+                                <option value="18">18%</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="quantity" class="form-label">Quantity *</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" min="1" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="low_stock_threshold" class="form-label">Low Stock Alert</label>
+                            <input type="number" class="form-control" id="low_stock_threshold" name="low_stock_threshold" value="10" min="1">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="supplier_id" class="form-label">Supplier *</label>
+                            <select class="form-select" id="supplier_id" name="supplier_id" required>
+                                <option value="">Select Supplier</option>
+                                {% for supplier in suppliers %}
+                                <option value="{{ supplier['id'] }}">{{ supplier['name'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('medicines') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Save Medicine
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Important Notes:</h6>
+                    <ul class="mb-0 small">
+                        <li>Medicine name should be accurate and complete</li>
+                        <li>Batch number must be unique for tracking</li>
+                        <li>Expiry date cannot be in the past</li>
+                        <li>GST rates: 5% (essential medicines), 12% (general), 18% (luxury)</li>
+                        <li>Low stock alert triggers when quantity falls below threshold</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-check-circle me-2"></i>Categories:</h6>
+                    <div class="small">
+                        <span class="badge bg-primary me-1">Tablet</span>
+                        <span class="badge bg-info me-1">Syrup</span>
+                        <span class="badge bg-warning me-1">Injection</span>
+                        <span class="badge bg-success me-1">Capsule</span>
+                        <span class="badge bg-secondary me-1">Ointment</span>
+                        <span class="badge bg-dark me-1">Drops</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if not suppliers %}
+        <div class="card mt-3">
+            <div class="card-body text-center">
+                <i class="fas fa-truck fa-3x text-muted mb-3"></i>
+                <h6>No Suppliers Found</h6>
+                <p class="text-muted small">Add suppliers first to associate with medicines</p>
+                <a href="{{ url_for('add_supplier') }}" class="btn btn-sm btn-primary">Add Supplier</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Set minimum date to today for expiry date
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('expiry_date').setAttribute('min', today);
+    
+    // Auto-fill MRP when price changes
+    $('#price').on('input', function() {
+        var price = parseFloat($(this).val());
+        if (price && !$('#mrp').val()) {
+            $('#mrp').val((price * 1.2).toFixed(2)); // 20% markup
+        }
+    });
+    
+    // Form validation
+    $('form').on('submit', function(e) {
+        var expiryDate = new Date($('#expiry_date').val());
+        var today = new Date();
+        
+        if (expiryDate <= today) {
+            e.preventDefault();
+            alert('Expiry date must be in the future!');
+            return false;
+        }
+        
+        var price = parseFloat($('#price').val());
+        if (price <= 0) {
+            e.preventDefault();
+            alert('Price must be greater than 0!');
+            return false;
+        }
+        
+        var quantity = parseInt($('#quantity').val());
+        if (quantity <= 0) {
+            e.preventDefault();
+            alert('Quantity must be greater than 0!');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

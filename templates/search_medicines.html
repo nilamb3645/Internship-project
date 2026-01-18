@@ -1,0 +1,312 @@
+{% extends "base_enhanced.html" %}
+
+{% block title %}Search Medicine - Medical Store Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-1"><i class="fas fa-search me-2 text-primary"></i>Medicine Search</h1>
+            <p class="text-muted mb-0">Search medicines by name, brand, category or manufacturer</p>
+        </div>
+    </div>
+</div>
+
+<!-- Search Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="form-control" id="searchQuery" placeholder="Search by name, brand, or manufacturer...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="Tablet">Tablet</option>
+                    <option value="Syrup">Syrup</option>
+                    <option value="Injection">Injection</option>
+                    <option value="Capsule">Capsule</option>
+                    <option value="Ointment">Ointment</option>
+                    <option value="Drops">Drops</option>
+                    <option value="Powder">Powder</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" onclick="searchMedicines()">
+                    <i class="fas fa-search me-1"></i>Search
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Results -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Search Results</h5>
+    </div>
+    <div class="card-body">
+        <div id="searchResults">
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Enter search terms to find medicines</h5>
+                <p class="text-muted">Search by medicine name, brand, or manufacturer</p>
+            </div>
+        </div>
+        
+        <div id="loadingSpinner" class="text-center py-4" style="display: none;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Searching medicines...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Medicine Details Modal -->
+<div class="modal fade" id="medicineModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Medicine Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="medicineDetails">
+                <!-- Medicine details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let searchTimeout;
+
+function searchMedicines() {
+    const query = $('#searchQuery').val();
+    const category = $('#categoryFilter').val();
+    
+    if (!query && !category) {
+        $('#searchResults').html(`
+            <div class="text-center py-5">
+                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                <h5 class="text-muted">Please enter search terms</h5>
+                <p class="text-muted">Enter medicine name, brand, or select a category</p>
+            </div>
+        `);
+        return;
+    }
+    
+    $('#loadingSpinner').show();
+    $('#searchResults').hide();
+    
+    $.ajax({
+        url: '/api/search_medicines',
+        method: 'GET',
+        data: {
+            q: query,
+            category: category
+        },
+        success: function(medicines) {
+            displaySearchResults(medicines);
+        },
+        error: function() {
+            $('#searchResults').html(`
+                <div class="text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                    <h5 class="text-danger">Search Error</h5>
+                    <p class="text-muted">Unable to search medicines. Please try again.</p>
+                </div>
+            `);
+        },
+        complete: function() {
+            $('#loadingSpinner').hide();
+            $('#searchResults').show();
+        }
+    });
+}
+
+function displaySearchResults(medicines) {
+    if (medicines.length === 0) {
+        $('#searchResults').html(`
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No medicines found</h5>
+                <p class="text-muted">Try different search terms or check spelling</p>
+            </div>
+        `);
+        return;
+    }
+    
+    let html = `
+        <div class="row">
+            <div class="col-12 mb-3">
+                <h6 class="text-muted">Found ${medicines.length} medicine(s)</h6>
+            </div>
+        </div>
+        <div class="row">
+    `;
+    
+    medicines.forEach(function(medicine) {
+        const statusClass = medicine.available ? 'success' : (medicine.quantity === 0 ? 'danger' : 'warning');
+        const statusIcon = medicine.available ? 'check-circle' : (medicine.quantity === 0 ? 'times-circle' : 'exclamation-triangle');
+        
+        html += `
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card h-100 medicine-card" onclick="showMedicineDetails(${medicine.id})">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="card-title mb-1">${medicine.name}</h6>
+                            <span class="badge bg-${statusClass}">
+                                <i class="fas fa-${statusIcon} me-1"></i>${medicine.status}
+                            </span>
+                        </div>
+                        
+                        ${medicine.brand ? `<p class="text-muted small mb-1"><i class="fas fa-tag me-1"></i>Brand: ${medicine.brand}</p>` : ''}
+                        
+                        <p class="text-muted small mb-1">
+                            <i class="fas fa-layer-group me-1"></i>Category: ${medicine.category || 'General'}
+                        </p>
+                        
+                        <p class="text-muted small mb-2">
+                            <i class="fas fa-calendar me-1"></i>Expires: ${medicine.expiry_date}
+                        </p>
+                        
+                        <div class="row">
+                            <div class="col-6">
+                                <small class="text-muted">Price</small>
+                                <div class="fw-bold text-primary">₹${medicine.price.toFixed(2)}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Stock</small>
+                                <div class="fw-bold ${medicine.quantity < 10 ? 'text-danger' : 'text-success'}">${medicine.quantity} units</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    $('#searchResults').html(html);
+}
+
+function showMedicineDetails(medicineId) {
+    // Find medicine in current results
+    const medicines = window.currentSearchResults || [];
+    const medicine = medicines.find(m => m.id === medicineId);
+    
+    if (!medicine) return;
+    
+    const detailsHtml = `
+        <div class="row">
+            <div class="col-md-8">
+                <h4>${medicine.name}</h4>
+                ${medicine.brand ? `<p class="text-muted mb-2">Brand: ${medicine.brand}</p>` : ''}
+                ${medicine.manufacturer ? `<p class="text-muted mb-3">Manufacturer: ${medicine.manufacturer}</p>` : ''}
+                
+                <div class="row mb-3">
+                    <div class="col-sm-6">
+                        <strong>Category:</strong> ${medicine.category || 'General'}
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>Batch:</strong> ${medicine.batch_number}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-6">
+                        <strong>Expiry Date:</strong> ${medicine.expiry_date}
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>GST Rate:</strong> ${medicine.gst_rate || 18}%
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h5 class="text-primary">₹${medicine.price.toFixed(2)}</h5>
+                        <p class="mb-2">Price per unit</p>
+                        
+                        <h6 class="${medicine.quantity < 10 ? 'text-danger' : 'text-success'}">${medicine.quantity} units</h6>
+                        <p class="mb-2">Available stock</p>
+                        
+                        <span class="badge bg-${medicine.available ? 'success' : (medicine.quantity === 0 ? 'danger' : 'warning')} fs-6">
+                            ${medicine.status}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    $('#medicineDetails').html(detailsHtml);
+    $('#medicineModal').modal('show');
+}
+
+// Real-time search
+$('#searchQuery').on('input', function() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(function() {
+        if ($('#searchQuery').val().length >= 2) {
+            searchMedicines();
+        }
+    }, 500);
+});
+
+$('#categoryFilter').on('change', function() {
+    searchMedicines();
+});
+
+// Enter key search
+$('#searchQuery').on('keypress', function(e) {
+    if (e.which === 13) {
+        searchMedicines();
+    }
+});
+
+// Store search results globally for modal access
+$(document).ajaxSuccess(function(event, xhr, settings) {
+    if (settings.url === '/api/search_medicines') {
+        window.currentSearchResults = JSON.parse(xhr.responseText);
+    }
+});
+</script>
+
+<style>
+.medicine-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.medicine-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    z-index: 10;
+}
+
+.search-box .form-control {
+    padding-left: 45px;
+}
+</style>
+{% endblock %}
