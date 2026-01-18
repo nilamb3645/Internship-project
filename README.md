@@ -59,7 +59,12 @@ A comprehensive web-based Medical Store Management System built with Python Flas
 ### Step 1: Clone/Download the Project
 Download or clone this project to your local machine.
 
-### Step 2: Install MongoDB
+### Step 2: Environment Setup
+1. Copy `.env.example` to `.env`
+2. Update the values in `.env` file as needed
+3. **Never commit .env file to GitHub**
+
+### Step 3: Install MongoDB
 1. Download MongoDB Community Server from https://www.mongodb.com/try/download/community
 2. Install MongoDB following the official installation guide
 3. Start MongoDB service (usually runs on localhost:27017)
