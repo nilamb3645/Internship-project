@@ -160,12 +160,12 @@ def add_medicine():
             'batch_number': request.form['batch_number'],
             'expiry_date': request.form['expiry_date'],
             'price': float(request.form['price']),
-            'purchase_price': float(request.form.get('purchase_price', 0)),
-            'mrp': float(request.form.get('mrp', request.form['price'])),
+            'purchase_price': float(request.form.get('purchase_price') or 0),
+            'mrp': float(request.form.get('mrp') or request.form['price']),
             'quantity': int(request.form['quantity']),
             'low_stock_threshold': int(request.form.get('low_stock_threshold', 10)),
             'supplier_id': request.form['supplier_id'],
-            'gst_rate': float(request.form.get('gst_rate', 18)),
+            'gst_rate': float(request.form.get('gst_rate') or 18),
             'created_at': datetime.now().isoformat()
         }
         
@@ -193,12 +193,12 @@ def edit_medicine(medicine_id):
             'batch_number': request.form['batch_number'],
             'expiry_date': request.form['expiry_date'],
             'price': float(request.form['price']),
-            'purchase_price': float(request.form.get('purchase_price', 0)),
-            'mrp': float(request.form.get('mrp', request.form['price'])),
+            'purchase_price': float(request.form.get('purchase_price') or 0),
+            'mrp': float(request.form.get('mrp') or request.form['price']),
             'quantity': int(request.form['quantity']),
             'low_stock_threshold': int(request.form.get('low_stock_threshold', 10)),
             'supplier_id': request.form['supplier_id'],
-            'gst_rate': float(request.form.get('gst_rate', 18)),
+            'gst_rate': float(request.form.get('gst_rate') or 18),
             'updated_at': datetime.now().isoformat()
         })
         

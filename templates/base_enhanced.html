@@ -311,11 +311,7 @@
                                 <i class="fas fa-tachometer-alt"></i> Dashboard
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('search_medicines_page') }}">
-                                <i class="fas fa-search"></i> Search Medicine
-                            </a>
-                        </li>
+
                         <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('medicines') }}">
                                 <i class="fas fa-pills"></i> Medicines
@@ -336,21 +332,28 @@
                                 <i class="fas fa-shopping-bag"></i> Purchases
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('reports') }}">
                                 <i class="fas fa-chart-bar"></i> Reports
                             </a>
                         </li>
+                        {% if session.role in ['admin', 'manager'] %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('sales_analytics') }}">
-                                <i class="fas fa-chart-line"></i> Sales Analytics
+                            <a class="nav-link" href="{{ url_for('activity_logs') }}">
+                                <i class="fas fa-history"></i> Activity Logs
                             </a>
                         </li>
+                        {% endif %}
+                        {% if session.role in ['admin', 'manager'] %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('expiry_report') }}">
-                                <i class="fas fa-calendar-times"></i> Expiry Alert
+                            <a class="nav-link" href="{{ url_for('users') }}">
+                                <i class="fas fa-users"></i> User Management
                             </a>
                         </li>
+                        {% endif %}
+
+
                         <li class="nav-item mt-4">
                             <a class="nav-link text-warning" href="{{ url_for('logout') }}">
                                 <i class="fas fa-sign-out-alt"></i> Logout

@@ -1,0 +1,226 @@
+{% extends "base_attractive.html" %}
+
+{% block title %}Dashboard - MediCare Pro{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="page-title">
+            <i class="fas fa-tachometer-alt"></i> Dashboard Overview
+        </h1>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-xl-3 col-md-6">
+        <div class="stats-card">
+            <div class="icon" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+                <i class="fas fa-pills"></i>
+            </div>
+            <h3>{{ total_medicines }}</h3>
+            <p>Total Medicines</p>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="stats-card">
+            <div class="icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>{{ low_stock }}</h3>
+            <p>Low Stock Items</p>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="stats-card">
+            <div class="icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                <i class="fas fa-calendar-times"></i>
+            </div>
+            <h3>{{ expired_medicines }}</h3>
+            <p>Expired Medicines</p>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="stats-card">
+            <div class="icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <h3>₹{{ "%.0f"|format(today_revenue or 0) }}</h3>
+            <p>Today's Revenue</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-lg-3 col-md-6">
+                        <a href="{{ url_for('add_medicine') }}" class="btn btn-primary w-100 py-3">
+                            <i class="fas fa-plus-circle fa-lg d-block mb-2"></i>
+                            Add Medicine
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <a href="{{ url_for('new_sale') }}" class="btn btn-success w-100 py-3">
+                            <i class="fas fa-shopping-cart fa-lg d-block mb-2"></i>
+                            New Sale
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <a href="{{ url_for('add_supplier') }}" class="btn btn-info w-100 py-3">
+                            <i class="fas fa-truck fa-lg d-block mb-2"></i>
+                            Add Supplier
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <a href="{{ url_for('stock_report') }}" class="btn btn-warning w-100 py-3">
+                            <i class="fas fa-chart-bar fa-lg d-block mb-2"></i>
+                            Stock Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Sales -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Recent Sales</h5>
+                <a href="{{ url_for('sales') }}" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-eye"></i> View All
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_sales %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-calendar"></i> Date</th>
+                                <th><i class="fas fa-user"></i> Customer</th>
+                                <th><i class="fas fa-shopping-bag"></i> Items</th>
+                                <th><i class="fas fa-rupee-sign"></i> Amount</th>
+                                <th><i class="fas fa-info-circle"></i> Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in recent_sales %}
+                            <tr>
+                                <td>
+                                    <span class="text-muted">{{ sale.date[:10] }}</span><br>
+                                    <small class="text-muted">{{ sale.date[11:16] }}</small>
+                                </td>
+                                <td>
+                                    <strong>{{ sale.customer_name }}</strong>
+                                    {% if sale.customer_phone %}
+                                    <br><small class="text-muted">{{ sale.customer_phone }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary rounded-pill">
+                                        {{ sale.items|length if sale.items is iterable else 0 }} items
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong class="text-success">₹{{ "%.2f"|format(sale.total_amount) }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check"></i> Completed
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Recent Sales</h5>
+                    <p class="text-muted">Start making sales to see them here</p>
+                    <a href="{{ url_for('new_sale') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Make First Sale
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Status -->
+{% if low_stock > 0 or expired_medicines > 0 %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> System Alerts</h5>
+            </div>
+            <div class="card-body">
+                {% if low_stock > 0 %}
+                <div class="alert alert-warning d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                    <div>
+                        <strong>Low Stock Alert!</strong><br>
+                        {{ low_stock }} medicines are running low on stock.
+                        <a href="{{ url_for('stock_report') }}" class="alert-link">View Details</a>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if expired_medicines > 0 %}
+                <div class="alert alert-danger d-flex align-items-center">
+                    <i class="fas fa-calendar-times fa-2x me-3"></i>
+                    <div>
+                        <strong>Expired Medicines!</strong><br>
+                        {{ expired_medicines }} medicines have expired and need attention.
+                        <a href="{{ url_for('stock_report') }}" class="alert-link">View Details</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Animate numbers on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const numbers = document.querySelectorAll('.stats-card h3');
+        numbers.forEach(function(number) {
+            const finalNumber = parseInt(number.textContent.replace(/[₹,]/g, ''));
+            if (!isNaN(finalNumber)) {
+                let currentNumber = 0;
+                const increment = finalNumber / 30;
+                
+                const timer = setInterval(function() {
+                    currentNumber += increment;
+                    if (currentNumber >= finalNumber) {
+                        number.textContent = number.textContent.includes('₹') ? '₹' + finalNumber : finalNumber;
+                        clearInterval(timer);
+                    } else {
+                        number.textContent = number.textContent.includes('₹') ? '₹' + Math.floor(currentNumber) : Math.floor(currentNumber);
+                    }
+                }, 50);
+            }
+        });
+    });
+</script>
+{% endblock %}

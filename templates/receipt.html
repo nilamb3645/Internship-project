@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Receipt - {{ sale.id }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { font-size: 12px; }
+        }
+        .receipt-header { border-bottom: 2px solid #000; margin-bottom: 20px; }
+        .receipt-footer { border-top: 1px solid #000; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="no-print mb-3">
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="fas fa-print"></i> Print Receipt
+                    </button>
+                    <a href="{{ url_for('sales') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Sales
+                    </a>
+                </div>
+                
+                <div class="receipt-header text-center pb-3">
+                    <h2><strong>MedStore Pro</strong></h2>
+                    <p class="mb-1">Medical Store Management System</p>
+                    <p class="mb-1">Phone: +91-XXXXXXXXXX | Email: info@medstore.com</p>
+                    <p class="mb-0">Address: Your Store Address Here</p>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <strong>Receipt No:</strong> #{{ sale.id }}<br>
+                        <strong>Date:</strong> {{ sale.date[:10] }}<br>
+                        <strong>Time:</strong> {{ sale.date[11:19] }}
+                    </div>
+                    <div class="col-6 text-end">
+                        <strong>Customer:</strong> {{ sale.customer_name }}<br>
+                        {% if sale.customer_phone %}
+                        <strong>Phone:</strong> {{ sale.customer_phone }}
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in sale.items %}
+                        <tr>
+                            <td>{{ item.medicine_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ "%.2f"|format(item.price) }}</td>
+                            <td>₹{{ "%.2f"|format(item.total) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-secondary">
+                            <th colspan="3" class="text-end">Total Amount:</th>
+                            <th>₹{{ "%.2f"|format(sale.total_amount) }}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+                
+                <div class="receipt-footer pt-3 text-center">
+                    <p class="mb-1"><strong>Thank you for your business!</strong></p>
+                    <p class="mb-1">For any queries, please contact us.</p>
+                    <p class="mb-0"><small>Generated on {{ current_datetime }}</small></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -9,10 +9,20 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'medical_store_secret_key_2024'
-app.config['MONGO_URI'] = 'mongodb://localhost:27017/medical_store'
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'medical_store_secret_key_2024')
+app.config['MONGO_URI'] = os.getenv('MONGO_URI', 'mongodb://localhost:27017/medical_store')
 
-mongo = PyMongo(app)
+# Initialize MongoDB with error handling
+try:
+    mongo = PyMongo(app)
+    # Test connection
+    mongo.db.command('ping')
+    print("MongoDB connected successfully!")
+except Exception as e:
+    print(f"MongoDB connection failed: {e}")
+    print("Please ensure MongoDB is running on localhost:27017")
+    # Don't exit, allow file-based fallback
+    mongo = None
 
 # Helper function to check if user is logged in
 def login_required(f):
@@ -58,21 +68,37 @@ def logout():
 @app.route('/dashboard')
 @login_required
 def dashboard():
-    # Get statistics
-    total_medicines = mongo.db.medicines.count_documents({})
-    low_stock = mongo.db.medicines.count_documents({'quantity': {'$lt': 10}})
-    expired_medicines = mongo.db.medicines.count_documents({
-        'expiry_date': {'$lt': datetime.now().strftime('%Y-%m-%d')}
-    })
+    if mongo is None:
+        flash('Database connection unavailable', 'error')
+        return render_template('dashboard.html', 
+                             total_medicines=0,
+                             low_stock=0,
+                             expired_medicines=0,
+                             recent_sales=[])
     
-    # Recent sales
-    recent_sales = list(mongo.db.sales.find().sort('date', -1).limit(5))
-    
-    return render_template('dashboard.html', 
-                         total_medicines=total_medicines,
-                         low_stock=low_stock,
-                         expired_medicines=expired_medicines,
-                         recent_sales=recent_sales)
+    try:
+        # Get statistics
+        total_medicines = mongo.db.medicines.count_documents({})
+        low_stock = mongo.db.medicines.count_documents({'quantity': {'$lt': 10}})
+        expired_medicines = mongo.db.medicines.count_documents({
+            'expiry_date': {'$lt': datetime.now().strftime('%Y-%m-%d')}
+        })
+        
+        # Recent sales
+        recent_sales = list(mongo.db.sales.find().sort('date', -1).limit(5))
+        
+        return render_template('dashboard.html', 
+                             total_medicines=total_medicines,
+                             low_stock=low_stock,
+                             expired_medicines=expired_medicines,
+                             recent_sales=recent_sales)
+    except Exception as e:
+        flash(f'Database error: {str(e)}', 'error')
+        return render_template('dashboard.html', 
+                             total_medicines=0,
+                             low_stock=0,
+                             expired_medicines=0,
+                             recent_sales=[])
 
 # Medicine Management
 @app.route('/medicines')
@@ -145,60 +171,76 @@ def sales():
 @app.route('/new_sale', methods=['GET', 'POST'])
 @login_required
 def new_sale():
+    if mongo is None:
+        flash('Database connection unavailable', 'error')
+        return redirect(url_for('dashboard'))
+        
     if request.method == 'POST':
-        items = []
-        total_amount = 0
-        
-        medicine_ids = request.form.getlist('medicine_id')
-        quantities = request.form.getlist('quantity')
-        
-        for i, medicine_id in enumerate(medicine_ids):
-            if medicine_id and quantities[i]:
-                medicine = mongo.db.medicines.find_one({'_id': ObjectId(medicine_id)})
-                quantity = int(quantities[i])
-                
-                # Check if enough stock
-                if medicine['quantity'] >= quantity:
-                    # Check if not expired
-                    if medicine['expiry_date'] >= datetime.now().strftime('%Y-%m-%d'):
-                        item_total = medicine['price'] * quantity
-                        items.append({
-                            'medicine_id': medicine_id,
-                            'medicine_name': medicine['name'],
-                            'quantity': quantity,
-                            'price': medicine['price'],
-                            'total': item_total
-                        })
-                        total_amount += item_total
-                        
-                        # Update stock
-                        mongo.db.medicines.update_one(
-                            {'_id': ObjectId(medicine_id)},
-                            {'$inc': {'quantity': -quantity}}
-                        )
-                    else:
-                        flash(f'Medicine {medicine["name"]} is expired!', 'error')
-                        return redirect(url_for('new_sale'))
-                else:
-                    flash(f'Not enough stock for {medicine["name"]}!', 'error')
-                    return redirect(url_for('new_sale'))
-        
-        if items:
-            sale_data = {
-                'customer_name': request.form['customer_name'],
-                'customer_phone': request.form['customer_phone'],
-                'items': items,
-                'total_amount': total_amount,
-                'date': datetime.now(),
-                'created_by': session['user_id']
-            }
+        try:
+            items = []
+            total_amount = 0
             
-            mongo.db.sales.insert_one(sale_data)
-            flash('Sale completed successfully!', 'success')
-            return redirect(url_for('sales'))
+            medicine_ids = request.form.getlist('medicine_id')
+            quantities = request.form.getlist('quantity')
+            
+            for i, medicine_id in enumerate(medicine_ids):
+                if medicine_id and quantities[i]:
+                    medicine = mongo.db.medicines.find_one({'_id': ObjectId(medicine_id)})
+                    if not medicine:
+                        flash(f'Medicine not found!', 'error')
+                        continue
+                        
+                    quantity = int(quantities[i])
+                    
+                    # Check if enough stock
+                    if medicine['quantity'] >= quantity:
+                        # Check if not expired
+                        if medicine['expiry_date'] >= datetime.now().strftime('%Y-%m-%d'):
+                            item_total = medicine['price'] * quantity
+                            items.append({
+                                'medicine_id': medicine_id,
+                                'medicine_name': medicine['name'],
+                                'quantity': quantity,
+                                'price': medicine['price'],
+                                'total': item_total
+                            })
+                            total_amount += item_total
+                            
+                            # Update stock
+                            mongo.db.medicines.update_one(
+                                {'_id': ObjectId(medicine_id)},
+                                {'$inc': {'quantity': -quantity}}
+                            )
+                        else:
+                            flash(f'Medicine {medicine["name"]} is expired!', 'error')
+                            return redirect(url_for('new_sale'))
+                    else:
+                        flash(f'Not enough stock for {medicine["name"]}!', 'error')
+                        return redirect(url_for('new_sale'))
+            
+            if items:
+                sale_data = {
+                    'customer_name': request.form['customer_name'],
+                    'customer_phone': request.form.get('customer_phone', ''),
+                    'items': items,
+                    'total_amount': total_amount,
+                    'date': datetime.now(),
+                    'created_by': session['user_id']
+                }
+                
+                mongo.db.sales.insert_one(sale_data)
+                flash('Sale completed successfully!', 'success')
+                return redirect(url_for('sales'))
+        except Exception as e:
+            flash(f'Error processing sale: {str(e)}', 'error')
+            return redirect(url_for('new_sale'))
     
-    medicines = list(mongo.db.medicines.find({'quantity': {'$gt': 0}}))
-    return render_template('new_sale.html', medicines=medicines)
+    try:
+        medicines = list(mongo.db.medicines.find({'quantity': {'$gt': 0}}))
+        return render_template('new_sale.html', medicines=medicines)
+    except Exception as e:
+        flash(f'Error loading medicines: {str(e)}', 'error')
+        return render_template('new_sale.html', medicines=[])
 
 # Supplier Management
 @app.route('/suppliers')

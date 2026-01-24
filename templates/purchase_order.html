@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Order - {{ po.po_number }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { font-size: 12px; }
+        }
+        .po-header { border-bottom: 2px solid #000; margin-bottom: 20px; }
+        .po-footer { border-top: 1px solid #000; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="no-print mb-3">
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="fas fa-print"></i> Print PO
+                    </button>
+                    <a href="{{ url_for('generate_purchase_order') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+                
+                <div class="po-header pb-3">
+                    <div class="row">
+                        <div class="col-6">
+                            <h2><strong>MedStore Pro</strong></h2>
+                            <p class="mb-1">Medical Store Management System</p>
+                            <p class="mb-1">Phone: +91-XXXXXXXXXX</p>
+                            <p class="mb-0">Email: info@medstore.com</p>
+                        </div>
+                        <div class="col-6 text-end">
+                            <h3 class="text-primary">PURCHASE ORDER</h3>
+                            <p class="mb-1"><strong>PO Number:</strong> {{ po.po_number }}</p>
+                            <p class="mb-0"><strong>Date:</strong> {{ po.date }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <h5>Supplier Details:</h5>
+                        <strong>{{ po.supplier.name }}</strong><br>
+                        Contact: {{ po.supplier.contact_person }}<br>
+                        Phone: {{ po.supplier.phone }}<br>
+                        Email: {{ po.supplier.email }}<br>
+                        Address: {{ po.supplier.address }}
+                    </div>
+                    <div class="col-6">
+                        <h5>Order Details:</h5>
+                        Created by: {{ po.created_by }}<br>
+                        Total Items: {{ po.items|length }}<br>
+                        Status: Pending
+                    </div>
+                </div>
+                
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>S.No</th>
+                            <th>Medicine Name</th>
+                            <th>Brand</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in po.items %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ item.medicine.name }}</td>
+                            <td>{{ item.medicine.brand }}</td>
+                            <td>{{ item.medicine.category }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>Current Stock: {{ item.medicine.quantity }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <div class="po-footer pt-3">
+                    <div class="row">
+                        <div class="col-6">
+                            <h6>Terms & Conditions:</h6>
+                            <ul class="small">
+                                <li>Please confirm receipt of this PO</li>
+                                <li>Delivery within 7 working days</li>
+                                <li>Quality as per specifications</li>
+                                <li>Payment terms: 30 days from delivery</li>
+                            </ul>
+                        </div>
+                        <div class="col-6 text-end">
+                            <br><br>
+                            <p>_________________________</p>
+                            <p><strong>Authorized Signature</strong></p>
+                            <p>{{ po.created_by }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

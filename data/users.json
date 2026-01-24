@@ -2,8 +2,8 @@
   {
     "id": 1,
     "username": "admin",
-    "password": "pbkdf2:sha256:600000$bqOAfUjFORlhlMo8$b4a09ca8afb5c1668569d67b85629ab3686d464fdd6ce1321dd523faa4968d5f",
+    "password": "pbkdf2:sha256:600000$0VOlfEcMuiCpzoQm$1944bd30ed2b80a58e9617c396fa9e7ea7c2162ec1b9865febf34b942446c3f2",
     "role": "admin",
-    "created_at": "2026-01-18T14:07:03.366883"
+    "created_at": "2026-01-24T15:29:43.903057"
   }
 ]

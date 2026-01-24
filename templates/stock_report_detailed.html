@@ -1,0 +1,186 @@
+{% extends "base_enhanced.html" %}
+
+{% block title %}Detailed Stock Report - Medical Store{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-1"><i class="fas fa-boxes me-2 text-primary"></i>Detailed Stock Report</h1>
+            <p class="text-muted mb-0">Comprehensive inventory analysis and stock status</p>
+        </div>
+        <button onclick="window.print()" class="btn btn-primary no-print">
+            <i class="fas fa-print me-2"></i>Print Report
+        </button>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h4>{{ medicines|length }}</h4>
+                <p>Total Medicines</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h4>{{ low_stock|length }}</h4>
+                <p>Low Stock Items</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h4>{{ expired|length }}</h4>
+                <p>Expired Items</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h4>₹{{ "%.0f"|format(total_value) }}</h4>
+                <p>Total Stock Value</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Alert -->
+{% if low_stock %}
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Low Stock Alert</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Current Stock</th>
+                        <th>Threshold</th>
+                        <th>Supplier</th>
+                        <th>Action Required</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medicine in low_stock %}
+                    <tr>
+                        <td>{{ medicine.name }}</td>
+                        <td><span class="badge bg-warning">{{ medicine.quantity }}</span></td>
+                        <td>{{ medicine.get('low_stock_threshold', 10) }}</td>
+                        <td>{{ medicine.supplier_name }}</td>
+                        <td><span class="text-danger">Reorder Required</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Expired Medicines -->
+{% if expired %}
+<div class="card mb-4">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0"><i class="fas fa-calendar-times me-2"></i>Expired Medicines</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Batch</th>
+                        <th>Expiry Date</th>
+                        <th>Quantity</th>
+                        <th>Value Lost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medicine in expired %}
+                    <tr>
+                        <td>{{ medicine.name }}</td>
+                        <td>{{ medicine.batch_number }}</td>
+                        <td>{{ medicine.expiry_date }}</td>
+                        <td>{{ medicine.quantity }}</td>
+                        <td>₹{{ "%.2f"|format(medicine.price * medicine.quantity) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Complete Stock List -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Complete Stock Inventory</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Batch</th>
+                        <th>Expiry</th>
+                        <th>Stock</th>
+                        <th>Price</th>
+                        <th>Value</th>
+                        <th>Supplier</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medicine in medicines %}
+                    <tr>
+                        <td><strong>{{ medicine.name }}</strong></td>
+                        <td>{{ medicine.brand }}</td>
+                        <td>{{ medicine.category }}</td>
+                        <td>{{ medicine.batch_number }}</td>
+                        <td>{{ medicine.expiry_date }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'danger' if medicine.quantity < medicine.get('low_stock_threshold', 10) else 'success' }}">
+                                {{ medicine.quantity }}
+                            </span>
+                        </td>
+                        <td>₹{{ "%.2f"|format(medicine.price) }}</td>
+                        <td>₹{{ "%.2f"|format(medicine.price * medicine.quantity) }}</td>
+                        <td>{{ medicine.supplier_name }}</td>
+                        <td>
+                            {% if medicine.expiry_date < current_date %}
+                                <span class="badge bg-danger">Expired</span>
+                            {% elif medicine.quantity < medicine.get('low_stock_threshold', 10) %}
+                                <span class="badge bg-warning">Low Stock</span>
+                            {% else %}
+                                <span class="badge bg-success">Good</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .no-print { display: none !important; }
+    body { font-size: 12px; }
+    .card { border: 1px solid #000 !important; }
+}
+</style>
+{% endblock %}

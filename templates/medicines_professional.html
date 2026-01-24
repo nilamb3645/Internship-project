@@ -1,0 +1,338 @@
+{% extends "base_professional.html" %}
+
+{% block title %}Medicines - MediCare Pro{% endblock %}
+{% block page_title %}Medicine Inventory{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1><i class="fas fa-pills text-primary"></i> Medicine Inventory</h1>
+                <p>Manage your complete medicine stock with advanced tracking</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{{ url_for('add_medicine') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus-circle"></i> Add New Medicine
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                    <i class="fas fa-pills"></i>
+                </div>
+                <h3>{{ medicines|length }}</h3>
+                <p>Total Medicines</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="border-left-color: #10b981;">
+                <div class="icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3>{{ medicines|selectattr('quantity', '>', 0)|list|length }}</h3>
+                <p>In Stock</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="border-left-color: #f59e0b;">
+                <div class="icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3>{{ medicines|selectattr('quantity', '<', 10)|list|length }}</h3>
+                <p>Low Stock</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="border-left-color: #ef4444;">
+                <div class="icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <h3>{{ medicines|selectattr('quantity', '==', 0)|list|length }}</h3>
+                <p>Out of Stock</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="searchMedicine" placeholder="Search medicines...">
+                        <label for="searchMedicine"><i class="fas fa-search me-2"></i>Search Medicines</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating">
+                        <select class="form-select" id="categoryFilter">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                            <option value="{{ category }}">{{ category }}</option>
+                            {% endfor %}
+                        </select>
+                        <label for="categoryFilter"><i class="fas fa-filter me-2"></i>Category</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating">
+                        <select class="form-select" id="stockFilter">
+                            <option value="">All Stock Levels</option>
+                            <option value="in-stock">In Stock</option>
+                            <option value="low-stock">Low Stock</option>
+                            <option value="out-of-stock">Out of Stock</option>
+                        </select>
+                        <label for="stockFilter"><i class="fas fa-layer-group me-2"></i>Stock Level</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-secondary w-100 h-100" onclick="clearFilters()">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medicines Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Medicine List</h5>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-light btn-sm" onclick="toggleView('table')">
+                    <i class="fas fa-table"></i> Table
+                </button>
+                <button type="button" class="btn btn-outline-light btn-sm" onclick="toggleView('grid')">
+                    <i class="fas fa-th"></i> Grid
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive" id="tableView">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Medicine Details</th>
+                            <th>Category</th>
+                            <th>Stock</th>
+                            <th>Price</th>
+                            <th>Expiry</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="medicineTableBody">
+                        {% for medicine in medicines %}
+                        <tr class="medicine-row" 
+                            data-name="{{ medicine.name.lower() }}"
+                            data-category="{{ medicine.get('category', 'General') }}"
+                            data-stock="{{ 'in-stock' if medicine.quantity > 10 else 'low-stock' if medicine.quantity > 0 else 'out-of-stock' }}">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="medicine-icon me-3">
+                                        <i class="fas fa-pills text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">{{ medicine.name }}</h6>
+                                        <small class="text-muted">
+                                            {% if medicine.get('brand') %}{{ medicine.brand }} • {% endif %}
+                                            Batch: {{ medicine.batch_number }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ medicine.get('category', 'General') }}</span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <strong class="me-2">{{ medicine.quantity }}</strong>
+                                    {% if medicine.quantity == 0 %}
+                                    <span class="badge bg-danger">Out of Stock</span>
+                                    {% elif medicine.quantity < medicine.get('low_stock_threshold', 10) %}
+                                    <span class="badge bg-warning">Low Stock</span>
+                                    {% else %}
+                                    <span class="badge bg-success">In Stock</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <strong class="text-success">₹{{ "%.2f"|format(medicine.price) }}</strong>
+                                {% if medicine.get('mrp') and medicine.mrp != medicine.price %}
+                                <br><small class="text-muted">MRP: ₹{{ "%.2f"|format(medicine.mrp) }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="{% if medicine.expiry_date < (now.strftime('%Y-%m-%d')) %}text-danger{% elif (medicine.expiry_date|string)[:7] == (now + timedelta(days=30)).strftime('%Y-%m')[:7] %}text-warning{% else %}text-muted{% endif %}">
+                                    {{ medicine.expiry_date }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if medicine.expiry_date < now.strftime('%Y-%m-%d') %}
+                                <span class="badge bg-danger">Expired</span>
+                                {% elif medicine.quantity == 0 %}
+                                <span class="badge bg-secondary">Out of Stock</span>
+                                {% elif medicine.quantity < medicine.get('low_stock_threshold', 10) %}
+                                <span class="badge bg-warning">Low Stock</span>
+                                {% else %}
+                                <span class="badge bg-success">Available</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('edit_medicine', medicine_id=medicine.id) }}" 
+                                       class="btn btn-outline-primary btn-sm" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button class="btn btn-outline-info btn-sm" 
+                                            onclick="viewMedicine({{ medicine.id }})" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm" 
+                                            onclick="deleteMedicine({{ medicine.id }}, '{{ medicine.name }}')" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Grid View (Hidden by default) -->
+            <div id="gridView" style="display: none;" class="p-3">
+                <div class="row g-4">
+                    {% for medicine in medicines %}
+                    <div class="col-lg-4 col-md-6 medicine-card" 
+                         data-name="{{ medicine.name.lower() }}"
+                         data-category="{{ medicine.get('category', 'General') }}"
+                         data-stock="{{ 'in-stock' if medicine.quantity > 10 else 'low-stock' if medicine.quantity > 0 else 'out-of-stock' }}">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div class="medicine-icon">
+                                        <i class="fas fa-pills fa-2x text-primary"></i>
+                                    </div>
+                                    <span class="badge bg-info">{{ medicine.get('category', 'General') }}</span>
+                                </div>
+                                <h5 class="card-title">{{ medicine.name }}</h5>
+                                <p class="card-text text-muted">
+                                    {% if medicine.get('brand') %}{{ medicine.brand }}<br>{% endif %}
+                                    Batch: {{ medicine.batch_number }}
+                                </p>
+                                <div class="row text-center mb-3">
+                                    <div class="col-4">
+                                        <strong class="text-primary">{{ medicine.quantity }}</strong>
+                                        <br><small class="text-muted">Stock</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <strong class="text-success">₹{{ "%.0f"|format(medicine.price) }}</strong>
+                                        <br><small class="text-muted">Price</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <strong class="text-info">{{ medicine.expiry_date[5:] }}</strong>
+                                        <br><small class="text-muted">Expiry</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    {% if medicine.quantity == 0 %}
+                                    <span class="badge bg-danger">Out of Stock</span>
+                                    {% elif medicine.quantity < medicine.get('low_stock_threshold', 10) %}
+                                    <span class="badge bg-warning">Low Stock</span>
+                                    {% else %}
+                                    <span class="badge bg-success">In Stock</span>
+                                    {% endif %}
+                                    
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('edit_medicine', medicine_id=medicine.id) }}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button class="btn btn-outline-danger btn-sm" 
+                                                onclick="deleteMedicine({{ medicine.id }}, '{{ medicine.name }}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Search and filter functionality
+    document.getElementById('searchMedicine').addEventListener('input', filterMedicines);
+    document.getElementById('categoryFilter').addEventListener('change', filterMedicines);
+    document.getElementById('stockFilter').addEventListener('change', filterMedicines);
+
+    function filterMedicines() {
+        const searchTerm = document.getElementById('searchMedicine').value.toLowerCase();
+        const categoryFilter = document.getElementById('categoryFilter').value;
+        const stockFilter = document.getElementById('stockFilter').value;
+        
+        const rows = document.querySelectorAll('.medicine-row, .medicine-card');
+        
+        rows.forEach(row => {
+            const name = row.dataset.name;
+            const category = row.dataset.category;
+            const stock = row.dataset.stock;
+            
+            const matchesSearch = name.includes(searchTerm);
+            const matchesCategory = !categoryFilter || category === categoryFilter;
+            const matchesStock = !stockFilter || stock === stockFilter;
+            
+            if (matchesSearch && matchesCategory && matchesStock) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    function clearFilters() {
+        document.getElementById('searchMedicine').value = '';
+        document.getElementById('categoryFilter').value = '';
+        document.getElementById('stockFilter').value = '';
+        filterMedicines();
+    }
+
+    function toggleView(view) {
+        const tableView = document.getElementById('tableView');
+        const gridView = document.getElementById('gridView');
+        
+        if (view === 'table') {
+            tableView.style.display = 'block';
+            gridView.style.display = 'none';
+        } else {
+            tableView.style.display = 'none';
+            gridView.style.display = 'block';
+        }
+    }
+
+    function deleteMedicine(id, name) {
+        if (confirm(`Are you sure you want to delete "${name}"?`)) {
+            window.location.href = `/delete_medicine/${id}`;
+        }
+    }
+
+    function viewMedicine(id) {
+        // Add medicine details modal or redirect
+        alert('Medicine details view - Feature coming soon!');
+    }
+</script>
+{% endblock %}

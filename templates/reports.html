@@ -1,4 +1,4 @@
-{% extends "base_enhanced.html" %}
+{% extends "base_attractive.html" %}
 
 {% block title %}Reports - Medical Store Management{% endblock %}
 
@@ -41,8 +41,8 @@
                 <i class="fas fa-chart-line fa-4x text-info mb-3"></i>
                 <h5 class="card-title">Sales Analytics</h5>
                 <p class="card-text">Analyze monthly sales trends with interactive charts and graphs.</p>
-                <a href="{{ url_for('sales_analytics') }}" class="btn btn-info">
-                    <i class="fas fa-analytics me-2"></i>View Analytics
+                <a href="{{ url_for('sales_report') }}" class="btn btn-info">
+                    <i class="fas fa-chart-line me-2"></i>View Analytics
                 </a>
             </div>
         </div>

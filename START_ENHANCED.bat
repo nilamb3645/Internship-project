@@ -1,11 +1,12 @@
 @echo off
+chcp 65001 >nul
 cls
 echo ========================================
 echo Medical Store Management System Pro
 echo ========================================
 echo.
 echo Installing required packages...
-pip install reportlab
+pip install reportlab flask-pymongo python-dotenv
 echo.
 echo Creating enhanced demo data...
 python create_enhanced_demo_data.py

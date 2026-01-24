@@ -1,0 +1,25 @@
+# Production Requirements for Medical Store Management System
+Flask==2.3.3
+Werkzeug==2.3.7
+Jinja2==3.1.6
+itsdangerous==2.2.0
+click==8.3.1
+blinker==1.9.0
+MarkupSafe==3.0.3
+
+# PDF Generation
+reportlab==4.4.9
+Pillow==12.1.0
+
+# Production Server
+gunicorn==21.2.0
+waitress==3.0.2
+
+# Security
+cryptography==43.0.3
+
+# Database (SQLite is built-in with Python)
+# No additional database dependencies needed
+
+# Optional: For advanced features
+python-dotenv==1.0.1

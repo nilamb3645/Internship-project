@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - Medical Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { font-size: 12px; }
+        }
+        .invoice-header { border-bottom: 2px solid #007bff; padding-bottom: 20px; margin-bottom: 30px; }
+        .invoice-details { background-color: #f8f9fa; padding: 15px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="invoice-header text-center">
+                    <h2 class="text-primary">Medical Store Management System</h2>
+                    <p class="mb-0">Invoice #{{ sale.id }}</p>
+                    <small class="text-muted">Date: {{ sale.date[:19] }}</small>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="invoice-details">
+                            <h5>Customer Details:</h5>
+                            <p><strong>Name:</strong> {{ sale.customer_name }}</p>
+                            <p><strong>Phone:</strong> {{ sale.customer_phone or 'N/A' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="invoice-details">
+                            <h5>Invoice Details:</h5>
+                            <p><strong>Invoice ID:</strong> {{ sale.id }}</p>
+                            <p><strong>Date:</strong> {{ sale.date[:10] }}</p>
+                            <p><strong>Time:</strong> {{ sale.date[11:19] }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>GST Rate</th>
+                                <th>GST Amount</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in sale.items %}
+                            <tr>
+                                <td>{{ item.medicine_name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₹{{ "%.2f"|format(item.price) }}</td>
+                                <td>{{ item.gst_rate }}%</td>
+                                <td>₹{{ "%.2f"|format(item.gst_amount) }}</td>
+                                <td>₹{{ "%.2f"|format(item.total) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 offset-md-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Subtotal:</strong></td>
+                                <td class="text-end">₹{{ "%.2f"|format(sale.subtotal) }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total GST:</strong></td>
+                                <td class="text-end">₹{{ "%.2f"|format(sale.total_gst) }}</td>
+                            </tr>
+                            {% if sale.discount > 0 %}
+                            <tr>
+                                <td><strong>Discount:</strong></td>
+                                <td class="text-end">-₹{{ "%.2f"|format(sale.discount) }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr class="table-primary">
+                                <td><strong>Total Amount:</strong></td>
+                                <td class="text-end"><strong>₹{{ "%.2f"|format(sale.total_amount) }}</strong></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 no-print">
+                    <button onclick="window.print()" class="btn btn-primary">Print Invoice</button>
+                    <a href="{{ url_for('sales') }}" class="btn btn-secondary">Back to Sales</a>
+                </div>
+
+                <div class="text-center mt-5 pt-3" style="border-top: 1px solid #dee2e6;">
+                    <small class="text-muted">Thank you for your business!</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

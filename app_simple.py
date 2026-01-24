@@ -28,7 +28,6 @@ def save_data(filename, data):
 def get_next_id(data):
     return max([item.get('id', 0) for item in data], default=0) + 1
 
-# Helper function to check if user is logged in
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -37,7 +36,6 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
-# Authentication Routes
 @app.route('/')
 def index():
     if 'user_id' in session:
@@ -61,7 +59,7 @@ def login():
         else:
             flash('Invalid username or password!', 'error')
     
-    return render_template('login.html')
+    return render_template('login_simple.html')
 
 @app.route('/logout')
 def logout():
@@ -69,7 +67,6 @@ def logout():
     flash('You have been logged out!', 'info')
     return redirect(url_for('login'))
 
-# Dashboard
 @app.route('/dashboard')
 @login_required
 def dashboard():
@@ -79,16 +76,21 @@ def dashboard():
     total_medicines = len(medicines)
     low_stock = len([m for m in medicines if m['quantity'] < 10])
     expired_medicines = len([m for m in medicines if m['expiry_date'] < datetime.now().strftime('%Y-%m-%d')])
+    
+    today = datetime.now().strftime('%Y-%m-%d')
+    today_sales = [s for s in sales if s['date'][:10] == today]
+    today_revenue = sum(s['total_amount'] for s in today_sales)
+    
     recent_sales = sorted(sales, key=lambda x: x['date'], reverse=True)[:5]
     
-    return render_template('dashboard.html', 
+    return render_template('dashboard_simple.html', 
                          total_medicines=total_medicines,
                          low_stock=low_stock,
                          expired_medicines=expired_medicines,
+                         today_revenue=today_revenue,
                          recent_sales=recent_sales,
                          now=datetime.now())
 
-# Medicine Management
 @app.route('/medicines')
 @login_required
 def medicines():
@@ -100,7 +102,6 @@ def medicines():
 def add_medicine():
     if request.method == 'POST':
         medicines = load_data('medicines')
-        suppliers = load_data('suppliers')
         
         medicine_data = {
             'id': get_next_id(medicines),
@@ -121,40 +122,6 @@ def add_medicine():
     suppliers = load_data('suppliers')
     return render_template('add_medicine.html', suppliers=suppliers)
 
-@app.route('/edit_medicine/<int:medicine_id>', methods=['GET', 'POST'])
-@login_required
-def edit_medicine(medicine_id):
-    medicines = load_data('medicines')
-    medicine = next((m for m in medicines if m['id'] == medicine_id), None)
-    
-    if request.method == 'POST':
-        medicine.update({
-            'name': request.form['name'],
-            'batch_number': request.form['batch_number'],
-            'expiry_date': request.form['expiry_date'],
-            'price': float(request.form['price']),
-            'quantity': int(request.form['quantity']),
-            'supplier_id': request.form['supplier_id'],
-            'updated_at': datetime.now().isoformat()
-        })
-        
-        save_data('medicines', medicines)
-        flash('Medicine updated successfully!', 'success')
-        return redirect(url_for('medicines'))
-    
-    suppliers = load_data('suppliers')
-    return render_template('edit_medicine.html', medicine=medicine, suppliers=suppliers)
-
-@app.route('/delete_medicine/<int:medicine_id>')
-@login_required
-def delete_medicine(medicine_id):
-    medicines = load_data('medicines')
-    medicines = [m for m in medicines if m['id'] != medicine_id]
-    save_data('medicines', medicines)
-    flash('Medicine deleted successfully!', 'success')
-    return redirect(url_for('medicines'))
-
-# Sales Management
 @app.route('/sales')
 @login_required
 def sales():
@@ -180,31 +147,22 @@ def new_sale():
                 quantity = int(quantities[i])
                 
                 if medicine and medicine['quantity'] >= quantity:
-                    if medicine['expiry_date'] >= datetime.now().strftime('%Y-%m-%d'):
-                        item_total = medicine['price'] * quantity
-                        items.append({
-                            'medicine_id': medicine_id,
-                            'medicine_name': medicine['name'],
-                            'quantity': quantity,
-                            'price': medicine['price'],
-                            'total': item_total
-                        })
-                        total_amount += item_total
-                        
-                        # Update stock
-                        medicine['quantity'] -= quantity
-                    else:
-                        flash(f'Medicine {medicine["name"]} is expired!', 'error')
-                        return redirect(url_for('new_sale'))
-                else:
-                    flash(f'Not enough stock for {medicine["name"]}!', 'error')
-                    return redirect(url_for('new_sale'))
+                    item_total = medicine['price'] * quantity
+                    items.append({
+                        'medicine_id': medicine_id,
+                        'medicine_name': medicine['name'],
+                        'quantity': quantity,
+                        'price': medicine['price'],
+                        'total': item_total
+                    })
+                    total_amount += item_total
+                    medicine['quantity'] -= quantity
         
         if items:
             sale_data = {
                 'id': get_next_id(sales),
                 'customer_name': request.form['customer_name'],
-                'customer_phone': request.form['customer_phone'],
+                'customer_phone': request.form.get('customer_phone', ''),
                 'items': items,
                 'total_amount': total_amount,
                 'date': datetime.now().isoformat(),
@@ -220,7 +178,6 @@ def new_sale():
     medicines = [m for m in load_data('medicines') if m['quantity'] > 0]
     return render_template('new_sale.html', medicines=medicines)
 
-# Supplier Management
 @app.route('/suppliers')
 @login_required
 def suppliers():
@@ -250,42 +207,22 @@ def add_supplier():
     
     return render_template('add_supplier.html')
 
-@app.route('/edit_supplier/<int:supplier_id>', methods=['GET', 'POST'])
-@login_required
-def edit_supplier(supplier_id):
-    suppliers = load_data('suppliers')
-    supplier = next((s for s in suppliers if s['id'] == supplier_id), None)
-    
-    if request.method == 'POST':
-        supplier.update({
-            'name': request.form['name'],
-            'contact_person': request.form['contact_person'],
-            'phone': request.form['phone'],
-            'email': request.form['email'],
-            'address': request.form['address'],
-            'updated_at': datetime.now().isoformat()
-        })
-        
-        save_data('suppliers', suppliers)
-        flash('Supplier updated successfully!', 'success')
-        return redirect(url_for('suppliers'))
-    
-    return render_template('edit_supplier.html', supplier=supplier)
-
-@app.route('/delete_supplier/<int:supplier_id>')
-@login_required
-def delete_supplier(supplier_id):
-    suppliers = load_data('suppliers')
-    suppliers = [s for s in suppliers if s['id'] != supplier_id]
-    save_data('suppliers', suppliers)
-    flash('Supplier deleted successfully!', 'success')
-    return redirect(url_for('suppliers'))
-
-# Reports
 @app.route('/reports')
 @login_required
 def reports():
     return render_template('reports.html')
+
+@app.route('/stock_report')
+@login_required
+def stock_report():
+    medicines = load_data('medicines')
+    low_stock = [m for m in medicines if m['quantity'] < 10]
+    expired = [m for m in medicines if m['expiry_date'] < datetime.now().strftime('%Y-%m-%d')]
+    
+    return render_template('stock_report.html', 
+                         medicines=medicines,
+                         low_stock=low_stock,
+                         expired=expired)
 
 @app.route('/sales_report')
 @login_required
@@ -303,19 +240,6 @@ def sales_report():
                          start_date=start_date,
                          end_date=end_date)
 
-@app.route('/stock_report')
-@login_required
-def stock_report():
-    medicines = load_data('medicines')
-    low_stock = [m for m in medicines if m['quantity'] < 10]
-    expired = [m for m in medicines if m['expiry_date'] < datetime.now().strftime('%Y-%m-%d')]
-    
-    return render_template('stock_report.html', 
-                         medicines=medicines,
-                         low_stock=low_stock,
-                         expired=expired)
-
-# Initialize admin user
 @app.route('/init_admin')
 def init_admin():
     users = load_data('users')

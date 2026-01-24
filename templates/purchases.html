@@ -6,8 +6,8 @@
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="h2 mb-0"><i class="fas fa-shopping-bag me-2"></i>Purchase History</h1>
-            <p class="text-muted mb-0">Track all supplier purchases and stock updates</p>
+            <h1 class="h2 mb-1"><i class="fas fa-shopping-bag me-2 text-primary"></i>Purchases</h1>
+            <p class="text-muted mb-0">Manage medicine purchases and stock updates</p>
         </div>
         <a href="{{ url_for('add_purchase') }}" class="btn btn-primary">
             <i class="fas fa-plus me-2"></i>Add Purchase
@@ -15,126 +15,46 @@
     </div>
 </div>
 
-<!-- Summary Cards -->
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="stats-card">
-            <div class="stats-icon" style="background: var(--primary-gradient);">
-                <i class="fas fa-shopping-bag"></i>
-            </div>
-            <h3>{{ purchases|length }}</h3>
-            <p class="text-muted mb-0">Total Purchases</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stats-card">
-            <div class="stats-icon" style="background: var(--success-gradient);">
-                <i class="fas fa-rupee-sign"></i>
-            </div>
-            <h3>₹{{ "%.0f"|format(purchases|sum(attribute='total_cost')) }}</h3>
-            <p class="text-muted mb-0">Total Investment</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stats-card">
-            <div class="stats-icon" style="background: var(--info-gradient);">
-                <i class="fas fa-truck"></i>
-            </div>
-            <h3>{{ suppliers|length }}</h3>
-            <p class="text-muted mb-0">Active Suppliers</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stats-card">
-            <div class="stats-icon" style="background: var(--warning-gradient);">
-                <i class="fas fa-calendar"></i>
-            </div>
-            <h3>{{ purchases|selectattr('date', 'ge', (moment().subtract(30, 'days').format('YYYY-MM-DD') if moment else '2024-01-01'))|list|length if purchases else 0 }}</h3>
-            <p class="text-muted mb-0">This Month</p>
-        </div>
-    </div>
-</div>
-
-<!-- Purchases Table -->
 <div class="card">
     <div class="card-header">
-        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Purchase Records</h5>
+        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Purchase History</h5>
     </div>
     <div class="card-body">
         {% if purchases %}
         <div class="table-responsive">
-            <table class="table table-hover" id="purchasesTable">
-                <thead class="table-light">
+            <table class="table table-hover">
+                <thead>
                     <tr>
                         <th>Date</th>
                         <th>Supplier</th>
                         <th>Medicine</th>
                         <th>Quantity</th>
-                        <th>Purchase Price</th>
-                        <th>Total Cost</th>
-                        <th>Invoice</th>
-                        <th>Actions</th>
+                        <th>Price</th>
+                        <th>Total</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for purchase in purchases %}
                     <tr>
-                        <td>{{ purchase['date'] }}</td>
-                        <td>
-                            {% set supplier = suppliers|selectattr('id', 'equalto', purchase['supplier_id'])|first %}
-                            <a href="{{ url_for('supplier_history', supplier_id=purchase['supplier_id']) }}" class="text-decoration-none">
-                                {{ supplier['name'] if supplier else 'Unknown' }}
-                            </a>
-                        </td>
+                        <td>{{ purchase.get('date', '')[:10] }}</td>
+                        <td>{{ purchase.get('supplier_name', 'N/A') }}</td>
                         <td>{{ purchase.get('medicine_name', 'N/A') }}</td>
-                        <td>{{ purchase['quantity'] }}</td>
-                        <td>₹{{ "%.2f"|format(purchase['purchase_price']) }}</td>
-                        <td><strong>₹{{ "%.2f"|format(purchase['total_cost']) }}</strong></td>
-                        <td>{{ purchase.get('invoice_number', '-') }}</td>
-                        <td>
-                            <a href="{{ url_for('supplier_history', supplier_id=purchase['supplier_id']) }}" class="btn btn-sm btn-outline-info">
-                                <i class="fas fa-history"></i> History
-                            </a>
-                        </td>
+                        <td>{{ purchase.get('quantity', 0) }}</td>
+                        <td>₹{{ "%.2f"|format(purchase.get('purchase_price', 0)) }}</td>
+                        <td>₹{{ "%.2f"|format(purchase.get('total_amount', 0)) }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
-                <tfoot class="table-light">
-                    <tr>
-                        <th colspan="5">Total Investment</th>
-                        <th>₹{{ "%.2f"|format(purchases|sum(attribute='total_cost')) }}</th>
-                        <th colspan="2"></th>
-                    </tr>
-                </tfoot>
             </table>
         </div>
         {% else %}
         <div class="text-center py-5">
-            <i class="fas fa-shopping-bag fa-5x text-muted mb-4"></i>
-            <h4 class="text-muted">No Purchases Found</h4>
-            <p class="text-muted">Start by adding your first purchase record</p>
-            <a href="{{ url_for('add_purchase') }}" class="btn btn-primary">
-                <i class="fas fa-plus me-2"></i>Add First Purchase
-            </a>
+            <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+            <h5>No Purchases Found</h5>
+            <p class="text-muted">Start by adding your first purchase</p>
+            <a href="{{ url_for('add_purchase') }}" class="btn btn-primary">Add Purchase</a>
         </div>
         {% endif %}
     </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-$(document).ready(function() {
-    $('#purchasesTable').DataTable({
-        "pageLength": 25,
-        "order": [[ 0, "desc" ]],
-        "columnDefs": [
-            { "orderable": false, "targets": 7 }
-        ]
-    });
-});
-</script>
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
-<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
 {% endblock %}

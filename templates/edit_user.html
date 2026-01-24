@@ -1,0 +1,106 @@
+{% extends "base_enhanced.html" %}
+
+{% block title %}Edit User - Medical Store{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-1"><i class="fas fa-user-edit me-2 text-primary"></i>Edit User</h1>
+            <p class="text-muted mb-0">Update user information and permissions</p>
+        </div>
+        <a href="{{ url_for('users') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Users
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>User Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" value="{{ user.username }}" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="full_name" class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" value="{{ user.get('full_name', '') }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ user.get('email', '') }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="phone" name="phone" value="{{ user.get('phone', '') }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="role" class="form-label">Role *</label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="admin" {{ 'selected' if user.get('role') == 'admin' else '' }}>Admin (Full Access)</option>
+                                <option value="manager" {{ 'selected' if user.get('role') == 'manager' else '' }}>Manager (Limited Admin)</option>
+                                <option value="staff" {{ 'selected' if user.get('role') == 'staff' else '' }}>Staff (Basic Access)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="status" class="form-label">Status *</label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="active" {{ 'selected' if user.get('status') == 'active' else '' }}>Active</option>
+                                <option value="inactive" {{ 'selected' if user.get('status') == 'inactive' else '' }}>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">New Password (Leave blank to keep current)</label>
+                            <input type="password" class="form-control" id="password" name="password" minlength="6">
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('users') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Update User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>User Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Created:</strong> {{ user.get('created_at', '')[:10] }}</p>
+                <p><strong>Last Updated:</strong> {{ user.get('updated_at', 'Never')[:10] if user.get('updated_at') else 'Never' }}</p>
+                <p><strong>Current Role:</strong> 
+                    <span class="badge bg-{{ 'danger' if user.get('role') == 'admin' else 'warning' if user.get('role') == 'manager' else 'info' }}">
+                        {{ user.get('role', 'staff').title() }}
+                    </span>
+                </p>
+                <p><strong>Status:</strong> 
+                    <span class="badge bg-{{ 'success' if user.get('status') == 'active' else 'secondary' }}">
+                        {{ user.get('status', 'active').title() }}
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

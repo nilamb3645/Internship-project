@@ -1,0 +1,86 @@
+{% extends "base_enhanced.html" %}
+
+{% block title %}Create Purchase Order - Medical Store{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-1"><i class="fas fa-file-invoice me-2 text-primary"></i>Create Purchase Order</h1>
+            <p class="text-muted mb-0">Generate purchase order for suppliers</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Purchase Order Details</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="supplier_id" class="form-label">Select Supplier *</label>
+                    <select class="form-select" id="supplier_id" name="supplier_id" required>
+                        <option value="">Choose Supplier</option>
+                        {% for supplier in suppliers %}
+                        <option value="{{ supplier.id }}">{{ supplier.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <h6>Select Medicines:</h6>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Select</th>
+                            <th>Medicine Name</th>
+                            <th>Current Stock</th>
+                            <th>Order Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for medicine in medicines %}
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="form-check-input medicine-checkbox" 
+                                       value="{{ medicine.id }}" name="medicine_ids">
+                            </td>
+                            <td>{{ medicine.name }} ({{ medicine.brand }})</td>
+                            <td>{{ medicine.quantity }}</td>
+                            <td>
+                                <input type="number" class="form-control quantity-input" 
+                                       name="quantities" min="1" disabled>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-file-pdf me-2"></i>Generate Purchase Order
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('.medicine-checkbox').change(function() {
+        var quantityInput = $(this).closest('tr').find('.quantity-input');
+        if ($(this).is(':checked')) {
+            quantityInput.prop('disabled', false).focus();
+        } else {
+            quantityInput.prop('disabled', true).val('');
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -42,9 +42,9 @@
                         </td>
                         <td><strong>₹{{ "%.2f"|format(sale['total_amount']) }}</strong></td>
                         <td>
-                            <button class="btn btn-sm btn-outline-primary" onclick="printBill('{{ sale['id'] }}')">
-                                <i class="fas fa-print"></i> Print
-                            </button>
+                            <a href="{{ url_for('generate_receipt', sale_id=sale['id']) }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                <i class="fas fa-receipt"></i> Receipt
+                            </a>
                         </td>
                     </tr>
                     

@@ -6,8 +6,8 @@
 <div class="page-header">
     <div class="d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="h2 mb-0"><i class="fas fa-plus me-2"></i>Add Purchase</h1>
-            <p class="text-muted mb-0">Record new stock purchase from supplier</p>
+            <h1 class="h2 mb-1"><i class="fas fa-plus me-2 text-primary"></i>Add Purchase</h1>
+            <p class="text-muted mb-0">Record new medicine purchase and update stock</p>
         </div>
         <a href="{{ url_for('purchases') }}" class="btn btn-outline-secondary">
             <i class="fas fa-arrow-left me-2"></i>Back to Purchases
@@ -15,8 +15,8 @@
     </div>
 </div>
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
+<div class="row">
+    <div class="col-md-8">
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>Purchase Details</h5>
@@ -29,7 +29,7 @@
                             <select class="form-select" id="supplier_id" name="supplier_id" required>
                                 <option value="">Select Supplier</option>
                                 {% for supplier in suppliers %}
-                                <option value="{{ supplier['id'] }}">{{ supplier['name'] }}</option>
+                                <option value="{{ supplier.id }}">{{ supplier.name }}</option>
                                 {% endfor %}
                             </select>
                         </div>
@@ -38,61 +38,52 @@
                             <select class="form-select" id="medicine_id" name="medicine_id" required>
                                 <option value="">Select Medicine</option>
                                 {% for medicine in medicines %}
-                                <option value="{{ medicine['id'] }}">{{ medicine['name'] }} ({{ medicine['brand'] }})</option>
+                                <option value="{{ medicine.id }}">{{ medicine.name }} ({{ medicine.brand }})</option>
                                 {% endfor %}
                             </select>
                         </div>
                     </div>
-
+                    
                     <div class="row">
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-4 mb-3">
                             <label for="quantity" class="form-label">Quantity *</label>
                             <input type="number" class="form-control" id="quantity" name="quantity" min="1" required>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="purchase_price" class="form-label">Purchase Price per Unit *</label>
-                            <div class="input-group">
-                                <span class="input-group-text">₹</span>
-                                <input type="number" class="form-control" id="purchase_price" name="purchase_price" step="0.01" min="0" required>
-                            </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="purchase_price" class="form-label">Purchase Price (₹) *</label>
+                            <input type="number" class="form-control" id="purchase_price" name="purchase_price" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="total_amount" class="form-label">Total Amount (₹)</label>
+                            <input type="number" class="form-control" id="total_amount" name="total_amount" step="0.01" readonly>
                         </div>
                     </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="date" class="form-label">Purchase Date *</label>
-                            <input type="date" class="form-control" id="date" name="date" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="invoice_number" class="form-label">Invoice Number</label>
-                            <input type="text" class="form-control" id="invoice_number" name="invoice_number" placeholder="Optional">
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="card bg-light">
-                            <div class="card-body">
-                                <h6 class="card-title">Purchase Summary</h6>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p class="mb-1"><strong>Quantity:</strong> <span id="summary_quantity">0</span></p>
-                                        <p class="mb-1"><strong>Price per Unit:</strong> ₹<span id="summary_price">0.00</span></p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p class="mb-1"><strong>Total Cost:</strong> <span class="text-success fs-5">₹<span id="total_cost">0.00</span></span></p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
+                    
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                         <a href="{{ url_for('purchases') }}" class="btn btn-secondary me-md-2">Cancel</a>
                         <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save me-2"></i>Add Purchase
+                            <i class="fas fa-save me-2"></i>Save Purchase
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Purchase Info</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Notes:</h6>
+                    <ul class="mb-0 small">
+                        <li>Purchase will automatically update medicine stock</li>
+                        <li>Select existing medicine to add stock</li>
+                        <li>Total amount is calculated automatically</li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
@@ -102,21 +93,15 @@
 {% block scripts %}
 <script>
 $(document).ready(function() {
-    // Set today's date as default
-    $('#date').val(new Date().toISOString().split('T')[0]);
-    
-    // Calculate total cost
-    function updateSummary() {
-        var quantity = parseInt($('#quantity').val()) || 0;
+    // Calculate total amount
+    function calculateTotal() {
+        var quantity = parseFloat($('#quantity').val()) || 0;
         var price = parseFloat($('#purchase_price').val()) || 0;
         var total = quantity * price;
-        
-        $('#summary_quantity').text(quantity);
-        $('#summary_price').text(price.toFixed(2));
-        $('#total_cost').text(total.toFixed(2));
+        $('#total_amount').val(total.toFixed(2));
     }
     
-    $('#quantity, #purchase_price').on('input', updateSummary);
+    $('#quantity, #purchase_price').on('input', calculateTotal);
 });
 </script>
 {% endblock %}
