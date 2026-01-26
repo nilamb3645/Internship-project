@@ -2,8 +2,33 @@
   {
     "id": 1,
     "username": "admin",
-    "password": "pbkdf2:sha256:600000$0VOlfEcMuiCpzoQm$1944bd30ed2b80a58e9617c396fa9e7ea7c2162ec1b9865febf34b942446c3f2",
+    "password": "pbkdf2:sha256:600000$e9SuyWX80KtKdvV3$01daf5719be051dccc1bbf376c13d3ea9b57da9a77e16df662a253e338432ea9",
+    "full_name": "System Administrator",
+    "email": "admin@medicalstore.com",
     "role": "admin",
-    "created_at": "2026-01-24T15:29:43.903057"
+    "status": "active",
+    "created_at": "2026-01-26T16:17:48.831626"
+  },
+  {
+    "id": 2,
+    "username": "manager",
+    "password": "pbkdf2:sha256:600000$bjFD0YY479yQzuX4$1152b67eb14793db7e03d77e8c07270e1832707d60bb6b7d245f23aac06f9f75",
+    "full_name": "Store Manager",
+    "email": "manager@medicalstore.com",
+    "role": "manager",
+    "status": "active",
+    "created_at": "2026-01-26T16:17:49.725232"
+  },
+  {
+    "id": 3,
+    "username": "staff",
+    "password": "pbkdf2:sha256:600000$0ZcEC5tAMyFqpdHi$a7e15041b3d5471f7176b975c2584cedcc638f18c22fc9b7ae168b237aab5cd2",
+    "full_name": "Store Staff",
+    "email": "staff@medicalstore.com",
+    "role": "staff",
+    "status": "active",
+    "created_at": "2026-01-26T16:17:50.607865",
+    "updated_at": "2026-01-26T16:40:30.967391",
+    "updated_by": 1
   }
 ]

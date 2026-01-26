@@ -322,6 +322,7 @@
                                 <i class="fas fa-shopping-cart"></i> Sales
                             </a>
                         </li>
+                        {% if session.role in ['admin', 'manager'] %}
                         <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('suppliers') }}">
                                 <i class="fas fa-truck"></i> Suppliers
@@ -332,12 +333,12 @@
                                 <i class="fas fa-shopping-bag"></i> Purchases
                             </a>
                         </li>
-
                         <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('reports') }}">
                                 <i class="fas fa-chart-bar"></i> Reports
                             </a>
                         </li>
+                        {% endif %}
                         {% if session.role in ['admin', 'manager'] %}
                         <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('activity_logs') }}">

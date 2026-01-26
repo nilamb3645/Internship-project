@@ -13,7 +13,30 @@ users = [
         'id': 1,
         'username': 'admin',
         'password': generate_password_hash('admin123'),
+        'full_name': 'System Administrator',
+        'email': 'admin@medicalstore.com',
         'role': 'admin',
+        'status': 'active',
+        'created_at': datetime.now().isoformat()
+    },
+    {
+        'id': 2,
+        'username': 'manager',
+        'password': generate_password_hash('manager123'),
+        'full_name': 'Store Manager',
+        'email': 'manager@medicalstore.com',
+        'role': 'manager',
+        'status': 'active',
+        'created_at': datetime.now().isoformat()
+    },
+    {
+        'id': 3,
+        'username': 'staff',
+        'password': generate_password_hash('staff123'),
+        'full_name': 'Store Staff',
+        'email': 'staff@medicalstore.com',
+        'role': 'staff',
+        'status': 'active',
         'created_at': datetime.now().isoformat()
     }
 ]
@@ -317,7 +340,7 @@ with open('data/sales.json', 'w') as f:
 
 print("Enhanced demo data created successfully!")
 print("\nDemo Data Summary:")
-print(f"   - {len(users)} Admin User")
+print(f"   - {len(users)} Users (Admin, Manager, Staff)")
 print(f"   - {len(suppliers)} Suppliers")
 print(f"   - {len(medicines)} Medicines (with categories, brands, GST)")
 print(f"   - {len(sales)} Sales Transactions (with GST calculations)")
@@ -329,7 +352,13 @@ print("   - Low stock thresholds")
 print("   - MRP tracking")
 print("   - Expired medicine sample")
 print("   - Near expiry medicines")
+print("   - Role-based access control")
 print("\nLogin Credentials:")
-print("   Username: admin")
-print("   Password: admin123")
+print("   Admin - Username: admin, Password: admin123")
+print("   Manager - Username: manager, Password: manager123")
+print("   Staff - Username: staff, Password: staff123")
+print("\nRole Permissions:")
+print("   Admin: Full access to all features")
+print("   Manager: Access to reports, purchases, inventory")
+print("   Staff: Basic access to sales and inventory")
 print("\nRun: python app_enhanced.py")

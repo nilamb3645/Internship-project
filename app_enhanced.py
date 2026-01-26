@@ -47,6 +47,25 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+# Helper function to check user role
+def role_required(allowed_roles):
+    def decorator(f):
+        @wraps(f)
+        def decorated_function(*args, **kwargs):
+            if 'user_id' not in session:
+                return redirect(url_for('login'))
+            
+            users = load_data('users')
+            user = next((u for u in users if u['id'] == session['user_id']), None)
+            
+            if not user or user.get('role') not in allowed_roles:
+                flash('Access denied! You do not have permission to access this section.', 'error')
+                return redirect(url_for('dashboard'))
+            
+            return f(*args, **kwargs)
+        return decorated_function
+    return decorator
+
 # Authentication Routes
 @app.route('/')
 def index():
@@ -63,9 +82,10 @@ def login():
         users = load_data('users')
         user = next((u for u in users if u['username'] == username), None)
         
-        if user and check_password_hash(user['password'], password):
+        if user and user.get('status') == 'active' and check_password_hash(user['password'], password):
             session['user_id'] = user['id']
             session['username'] = user['username']
+            session['user_role'] = user.get('role', 'staff')
             flash('Login successful!', 'success')
             return redirect(url_for('dashboard'))
         else:
@@ -85,6 +105,11 @@ def logout():
 def dashboard():
     medicines = load_data('medicines')
     sales = load_data('sales')
+    users = load_data('users')
+    
+    # Get current user info
+    current_user = next((u for u in users if u['id'] == session['user_id']), None)
+    user_role = current_user.get('role', 'staff') if current_user else 'staff'
     
     total_medicines = len(medicines)
     low_stock = len([m for m in medicines if m['quantity'] < m.get('low_stock_threshold', 10)])
@@ -105,6 +130,7 @@ def dashboard():
                          near_expiry=near_expiry,
                          today_revenue=today_revenue,
                          recent_sales=recent_sales,
+                         user_role=user_role,
                          now=datetime.now())
 
 # Medicine Search API
@@ -368,12 +394,12 @@ def delete_supplier(supplier_id):
 
 # Reports
 @app.route('/reports')
-@login_required
+@role_required(['admin', 'manager'])
 def reports():
     return render_template('reports.html')
 
 @app.route('/sales_report')
-@login_required
+@role_required(['admin', 'manager'])
 def sales_report():
     start_date = request.args.get('start_date', (datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d'))
     end_date = request.args.get('end_date', datetime.now().strftime('%Y-%m-%d'))
@@ -389,7 +415,7 @@ def sales_report():
                          end_date=end_date)
 
 @app.route('/stock_report')
-@login_required
+@role_required(['admin', 'manager'])
 def stock_report():
     medicines = load_data('medicines')
     low_stock = [m for m in medicines if m['quantity'] < m.get('low_stock_threshold', 10)]
@@ -407,7 +433,7 @@ def stock_report():
                          total_value=total_value)
 
 @app.route('/expiry_report')
-@login_required
+@role_required(['admin', 'manager'])
 def expiry_report():
     medicines = load_data('medicines')
     expired = [m for m in medicines if m['expiry_date'] < datetime.now().strftime('%Y-%m-%d')]
@@ -426,7 +452,7 @@ def expiry_report():
 
 # Purchase Management
 @app.route('/purchases')
-@login_required
+@role_required(['admin', 'manager'])
 def purchases():
     purchases = load_data('purchases')
     suppliers = load_data('suppliers')
@@ -441,7 +467,7 @@ def purchases():
     return render_template('purchases.html', purchases=sorted(purchases, key=lambda x: x['date'], reverse=True), suppliers=suppliers)
 
 @app.route('/add_purchase', methods=['GET', 'POST'])
-@login_required
+@role_required(['admin', 'manager'])
 def add_purchase():
     if request.method == 'POST':
         purchases = load_data('purchases')
@@ -523,6 +549,79 @@ def sales_analytics():
     
     return render_template('sales_analytics.html', monthly_sales=sorted_months)
 
+# User Management
+@app.route('/users')
+@role_required(['admin'])
+def users():
+    users = load_data('users')
+    return render_template('users.html', users=users)
+
+@app.route('/add_user', methods=['GET', 'POST'])
+@role_required(['admin'])
+def add_user():
+    if request.method == 'POST':
+        users = load_data('users')
+        
+        # Check if username already exists
+        if any(u['username'] == request.form['username'] for u in users):
+            flash('Username already exists!', 'error')
+            return render_template('add_user.html')
+        
+        user_data = {
+            'id': get_next_id(users),
+            'username': request.form['username'],
+            'password': generate_password_hash(request.form['password']),
+            'full_name': request.form.get('full_name', ''),
+            'email': request.form.get('email', ''),
+            'role': request.form.get('role', 'staff'),
+            'status': 'active',
+            'created_at': datetime.now().isoformat(),
+            'created_by': session['user_id']
+        }
+        
+        users.append(user_data)
+        save_data('users', users)
+        flash('User added successfully!', 'success')
+        return redirect(url_for('users'))
+    
+    return render_template('add_user.html')
+
+@app.route('/edit_user/<int:user_id>', methods=['GET', 'POST'])
+@role_required(['admin'])
+def edit_user(user_id):
+    users = load_data('users')
+    user = next((u for u in users if u['id'] == user_id), None)
+    
+    if not user:
+        flash('User not found!', 'error')
+        return redirect(url_for('users'))
+    
+    if request.method == 'POST':
+        # Check if username already exists (excluding current user)
+        if any(u['username'] == request.form['username'] and u['id'] != user_id for u in users):
+            flash('Username already exists!', 'error')
+            return render_template('edit_user.html', user=user)
+        
+        user.update({
+            'username': request.form['username'],
+            'full_name': request.form.get('full_name', ''),
+            'email': request.form.get('email', ''),
+            'role': request.form.get('role', 'staff'),
+            'status': request.form.get('status', 'active'),
+            'updated_at': datetime.now().isoformat(),
+            'updated_by': session['user_id']
+        })
+        
+        # Update password if provided
+        if request.form.get('password'):
+            user['password'] = generate_password_hash(request.form['password'])
+        
+        save_data('users', users)
+        flash('User updated successfully!', 'success')
+        return redirect(url_for('users'))
+    
+    return render_template('edit_user.html', user=user)
+
 # Initialize admin user
 @app.route('/init_admin')
 def init_admin():
@@ -534,7 +633,10 @@ def init_admin():
             'id': get_next_id(users),
             'username': 'admin',
             'password': generate_password_hash('admin123'),
+            'full_name': 'System Administrator',
+            'email': 'admin@medicalstore.com',
             'role': 'admin',
+            'status': 'active',
             'created_at': datetime.now().isoformat()
         }
         users.append(admin_data)
@@ -696,6 +798,113 @@ def download_stock_report_pdf():
     else:
         flash('PDF generation not available. Please install reportlab: pip install reportlab', 'error')
         return redirect(url_for('stock_report'))
+
+# Excel Export Routes
+@app.route('/export_sales_excel')
+@role_required(['admin', 'manager'])
+def export_sales_excel():
+    import csv
+    from io import StringIO
+    
+    start_date = request.args.get('start_date', (datetime.now() - timedelta(days=30)).strftime('%Y-%m-%d'))
+    end_date = request.args.get('end_date', datetime.now().strftime('%Y-%m-%d'))
+    
+    sales = load_data('sales')
+    filtered_sales = [s for s in sales if start_date <= s['date'][:10] <= end_date]
+    
+    output = StringIO()
+    writer = csv.writer(output)
+    
+    # Headers
+    writer.writerow(['Date', 'Customer Name', 'Phone', 'Items Count', 'Subtotal', 'GST', 'Discount', 'Total Amount'])
+    
+    # Data
+    for sale in filtered_sales:
+        writer.writerow([
+            sale['date'][:10],
+            sale['customer_name'],
+            sale.get('customer_phone', ''),
+            len(sale['items']),
+            f"{sale.get('subtotal', 0):.2f}",
+            f"{sale.get('total_gst', 0):.2f}",
+            f"{sale.get('discount', 0):.2f}",
+            f"{sale['total_amount']:.2f}"
+        ])
+    
+    response = make_response(output.getvalue())
+    response.headers['Content-Type'] = 'text/csv'
+    response.headers['Content-Disposition'] = f'attachment; filename=sales_report_{start_date}_to_{end_date}.csv'
+    return response
+
+@app.route('/export_stock_excel')
+@role_required(['admin', 'manager'])
+def export_stock_excel():
+    import csv
+    from io import StringIO
+    
+    medicines = load_data('medicines')
+    
+    output = StringIO()
+    writer = csv.writer(output)
+    
+    # Headers
+    writer.writerow(['Medicine Name', 'Brand', 'Category', 'Batch Number', 'Expiry Date', 'Quantity', 'Price', 'MRP', 'Total Value', 'Status'])
+    
+    # Data
+    for medicine in medicines:
+        status = 'Expired' if medicine['expiry_date'] < datetime.now().strftime('%Y-%m-%d') else 'Low Stock' if medicine['quantity'] < medicine.get('low_stock_threshold', 10) else 'In Stock'
+        writer.writerow([
+            medicine['name'],
+            medicine.get('brand', ''),
+            medicine.get('category', ''),
+            medicine['batch_number'],
+            medicine['expiry_date'],
+            medicine['quantity'],
+            f"{medicine['price']:.2f}",
+            f"{medicine.get('mrp', medicine['price']):.2f}",
+            f"{medicine['price'] * medicine['quantity']:.2f}",
+            status
+        ])
+    
+    response = make_response(output.getvalue())
+    response.headers['Content-Type'] = 'text/csv'
+    response.headers['Content-Disposition'] = f'attachment; filename=stock_report_{datetime.now().strftime("%Y%m%d")}.csv'
+    return response
+
+# Test login credentials
+@app.route('/test_login')
+def test_login():
+    users = load_data('users')
+    test_results = []
+    
+    test_credentials = [
+        ('admin', 'admin123'),
+        ('manager', 'manager123'),
+        ('staff', 'staff123')
+    ]
+    
+    for username, password in test_credentials:
+        user = next((u for u in users if u['username'] == username), None)
+        if user:
+            password_valid = check_password_hash(user['password'], password)
+            status_active = user.get('status') == 'active'
+            test_results.append({
+                'username': username,
+                'user_found': True,
+                'password_valid': password_valid,
+                'status_active': status_active,
+                'can_login': password_valid and status_active
+            })
+        else:
+            test_results.append({
+                'username': username,
+                'user_found': False,
+                'password_valid': False,
+                'status_active': False,
+                'can_login': False
+            })
+    
+    return f'<pre>{json.dumps(test_results, indent=2)}</pre>'
 
 if __name__ == '__main__':
     app.run(debug=True)

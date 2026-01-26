@@ -152,7 +152,7 @@ def medicines():
     return render_template('medicines.html', medicines=medicines)
 
 @app.route('/add_medicine', methods=['GET', 'POST'])
-@login_required
+@role_required(['admin', 'manager'])
 def add_medicine():
     if request.method == 'POST':
         medicines = load_data('medicines')
@@ -181,7 +181,7 @@ def add_medicine():
     return render_template('add_medicine.html', suppliers=suppliers, categories=categories)
 
 @app.route('/edit_medicine/<int:medicine_id>', methods=['GET', 'POST'])
-@login_required
+@role_required(['admin', 'manager'])
 def edit_medicine(medicine_id):
     medicines = load_data('medicines')
     medicine = next((m for m in medicines if m['id'] == medicine_id), None)
@@ -212,7 +212,7 @@ def edit_medicine(medicine_id):
     return render_template('edit_medicine.html', medicine=medicine, suppliers=suppliers)
 
 @app.route('/delete_medicine/<int:medicine_id>')
-@login_required
+@role_required(['admin', 'manager'])
 def delete_medicine(medicine_id):
     medicines = load_data('medicines')
     medicine = next((m for m in medicines if m['id'] == medicine_id), None)
@@ -292,7 +292,7 @@ def new_sale():
     return render_template('new_sale.html', medicines=medicines)
 
 @app.route('/suppliers')
-@login_required
+@role_required(['admin', 'manager'])
 def suppliers():
     suppliers = load_data('suppliers')
     return render_template('suppliers.html', suppliers=suppliers)
@@ -362,7 +362,7 @@ def delete_supplier(supplier_id):
     return redirect(url_for('suppliers'))
 
 @app.route('/purchases')
-@login_required
+@role_required(['admin', 'manager'])
 def purchases():
     purchases = load_data('purchases')
     suppliers = load_data('suppliers')
@@ -411,7 +411,7 @@ def add_purchase():
     return render_template('add_purchase.html', suppliers=suppliers, medicines=medicines)
 
 @app.route('/reports')
-@login_required
+@role_required(['admin', 'manager'])
 def reports():
     return render_template('reports_simple_new.html')
 
@@ -662,4 +662,4 @@ def tax_report():
                          current_datetime=datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, port=5001)

@@ -1,14 +1,11 @@
-{% extends "base_enhanced.html" %}
+{% extends "base.html" %}
 
 {% block title %}Edit User - Medical Store{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div class="d-flex justify-content-between align-items-center">
-        <div>
-            <h1 class="h2 mb-1"><i class="fas fa-user-edit me-2 text-primary"></i>Edit User</h1>
-            <p class="text-muted mb-0">Update user information and permissions</p>
-        </div>
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-user-edit me-2"></i>Edit User</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
         <a href="{{ url_for('users') }}" class="btn btn-outline-secondary">
             <i class="fas fa-arrow-left me-2"></i>Back to Users
         </a>
@@ -26,7 +23,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="username" class="form-label">Username</label>
-                            <input type="text" class="form-control" id="username" value="{{ user.username }}" readonly>
+                            <input type="text" class="form-control" id="username" name="username" value="{{ user.username }}" required>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="full_name" class="form-label">Full Name *</label>
@@ -40,13 +37,6 @@
                             <input type="email" class="form-control" id="email" name="email" value="{{ user.get('email', '') }}">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="phone" class="form-label">Phone</label>
-                            <input type="text" class="form-control" id="phone" name="phone" value="{{ user.get('phone', '') }}">
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
                             <label for="role" class="form-label">Role *</label>
                             <select class="form-select" id="role" name="role" required>
                                 <option value="admin" {{ 'selected' if user.get('role') == 'admin' else '' }}>Admin (Full Access)</option>
@@ -54,6 +44,9 @@
                                 <option value="staff" {{ 'selected' if user.get('role') == 'staff' else '' }}>Staff (Basic Access)</option>
                             </select>
                         </div>
+                    </div>
+                    
+                    <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="status" class="form-label">Status *</label>
                             <select class="form-select" id="status" name="status" required>
@@ -61,9 +54,6 @@
                                 <option value="inactive" {{ 'selected' if user.get('status') == 'inactive' else '' }}>Inactive</option>
                             </select>
                         </div>
-                    </div>
-                    
-                    <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="password" class="form-label">New Password (Leave blank to keep current)</label>
                             <input type="password" class="form-control" id="password" name="password" minlength="6">

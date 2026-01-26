@@ -6,14 +6,14 @@
     "category": "Tablet",
     "manufacturer": "GSK Pharmaceuticals",
     "batch_number": "PCM001",
-    "expiry_date": "2027-01-24",
+    "expiry_date": "2027-01-26",
     "price": 5.0,
     "mrp": 6.0,
     "quantity": 500,
     "low_stock_threshold": 50,
     "supplier_id": "1",
     "gst_rate": 12.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 2,
@@ -22,14 +22,14 @@
     "category": "Tablet",
     "manufacturer": "Reckitt Benckiser",
     "batch_number": "ASP001",
-    "expiry_date": "2027-02-28",
+    "expiry_date": "2027-03-02",
     "price": 8.5,
     "mrp": 10.0,
     "quantity": 300,
     "low_stock_threshold": 30,
     "supplier_id": "1",
     "gst_rate": 12.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 3,
@@ -38,14 +38,14 @@
     "category": "Capsule",
     "manufacturer": "Cipla Ltd",
     "batch_number": "AMX001",
-    "expiry_date": "2026-11-20",
+    "expiry_date": "2026-11-22",
     "price": 15.0,
     "mrp": 18.0,
     "quantity": 200,
     "low_stock_threshold": 25,
     "supplier_id": "2",
     "gst_rate": 12.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 4,
@@ -54,14 +54,14 @@
     "category": "Tablet",
     "manufacturer": "Abbott Healthcare",
     "batch_number": "IBU001",
-    "expiry_date": "2027-04-19",
+    "expiry_date": "2027-04-21",
     "price": 12.0,
     "mrp": 15.0,
     "quantity": 250,
     "low_stock_threshold": 30,
     "supplier_id": "2",
     "gst_rate": 12.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 5,
@@ -70,14 +70,14 @@
     "category": "Tablet",
     "manufacturer": "UCB India",
     "batch_number": "CET001",
-    "expiry_date": "2026-12-10",
+    "expiry_date": "2026-12-12",
     "price": 6.5,
     "mrp": 8.0,
     "quantity": 400,
     "low_stock_threshold": 40,
     "supplier_id": "3",
     "gst_rate": 12.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 6,
@@ -86,14 +86,14 @@
     "category": "Capsule",
     "manufacturer": "Dr. Reddy's Labs",
     "batch_number": "OME001",
-    "expiry_date": "2026-10-31",
+    "expiry_date": "2026-11-02",
     "price": 18.0,
     "mrp": 22.0,
     "quantity": 150,
     "low_stock_threshold": 20,
     "supplier_id": "3",
     "gst_rate": 12.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 7,
@@ -102,14 +102,14 @@
     "category": "Syrup",
     "manufacturer": "Johnson & Johnson",
     "batch_number": "COU001",
-    "expiry_date": "2026-07-23",
+    "expiry_date": "2026-07-25",
     "price": 45.0,
     "mrp": 55.0,
     "quantity": 5,
     "low_stock_threshold": 10,
     "supplier_id": "2",
     "gst_rate": 18.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 8,
@@ -118,14 +118,14 @@
     "category": "Injection",
     "manufacturer": "Eli Lilly",
     "batch_number": "INS001",
-    "expiry_date": "2026-04-24",
+    "expiry_date": "2026-04-26",
     "price": 350.0,
     "mrp": 400.0,
     "quantity": 25,
     "low_stock_threshold": 5,
     "supplier_id": "4",
     "gst_rate": 5.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 9,
@@ -134,14 +134,14 @@
     "category": "Ointment",
     "manufacturer": "Win-Medicare",
     "batch_number": "ANT001",
-    "expiry_date": "2026-09-21",
+    "expiry_date": "2026-09-23",
     "price": 35.0,
     "mrp": 42.0,
     "quantity": 90,
     "low_stock_threshold": 15,
     "supplier_id": "4",
     "gst_rate": 18.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 10,
@@ -150,14 +150,14 @@
     "category": "Drops",
     "manufacturer": "Allergan",
     "batch_number": "EYE001",
-    "expiry_date": "2026-06-23",
+    "expiry_date": "2026-06-25",
     "price": 85.0,
     "mrp": 95.0,
     "quantity": 8,
     "low_stock_threshold": 12,
     "supplier_id": "1",
     "gst_rate": 12.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 11,
@@ -166,14 +166,14 @@
     "category": "Powder",
     "manufacturer": "Cadila Healthcare",
     "batch_number": "VIT001",
-    "expiry_date": "2027-09-16",
+    "expiry_date": "2027-09-18",
     "price": 125.0,
     "mrp": 150.0,
     "quantity": 45,
     "low_stock_threshold": 10,
     "supplier_id": "3",
     "gst_rate": 12.0,
-    "created_at": "2026-01-24T15:29:43.903949"
+    "created_at": "2026-01-26T16:17:50.607865"
   },
   {
     "id": 12,
@@ -182,13 +182,13 @@
     "category": "Tablet",
     "manufacturer": "Test Pharma",
     "batch_number": "EXP001",
-    "expiry_date": "2025-12-25",
+    "expiry_date": "2025-12-27",
     "price": 10.0,
     "mrp": 12.0,
     "quantity": 20,
     "low_stock_threshold": 10,
     "supplier_id": "1",
     "gst_rate": 12.0,
-    "created_at": "2026-01-24T15:29:43.910744"
+    "created_at": "2026-01-26T16:17:50.607865"
   }
 ]

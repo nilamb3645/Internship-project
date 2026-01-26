@@ -88,11 +88,27 @@
                                 <i class="fas fa-truck"></i> Suppliers
                             </a>
                         </li>
+                        {% if session.get('user_role') in ['admin', 'manager'] %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('purchases') }}">
+                                <i class="fas fa-shopping-bag"></i> Purchases
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if session.get('user_role') == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('users') }}">
+                                <i class="fas fa-users"></i> Users
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if session.get('user_role') in ['admin', 'manager'] %}
                         <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('reports') }}">
                                 <i class="fas fa-chart-bar"></i> Reports
                             </a>
                         </li>
+                        {% endif %}
                         <li class="nav-item mt-4">
                             <a class="nav-link text-danger" href="{{ url_for('logout') }}">
                                 <i class="fas fa-sign-out-alt"></i> Logout

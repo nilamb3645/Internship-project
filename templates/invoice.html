@@ -20,24 +20,24 @@
             <div class="col-12">
                 <div class="invoice-header text-center">
                     <h2 class="text-primary">Medical Store Management System</h2>
-                    <p class="mb-0">Invoice #{{ sale.id }}</p>
-                    <small class="text-muted">Date: {{ sale.date[:19] }}</small>
+                    <p class="mb-0">Invoice #{{ sale['id'] }}</p>
+                    <small class="text-muted">Date: {{ sale['date'][:19] }}</small>
                 </div>
 
                 <div class="row mb-4">
                     <div class="col-md-6">
                         <div class="invoice-details">
                             <h5>Customer Details:</h5>
-                            <p><strong>Name:</strong> {{ sale.customer_name }}</p>
-                            <p><strong>Phone:</strong> {{ sale.customer_phone or 'N/A' }}</p>
+                            <p><strong>Name:</strong> {{ sale['customer_name'] }}</p>
+                            <p><strong>Phone:</strong> {{ sale['customer_phone'] or 'N/A' }}</p>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="invoice-details">
                             <h5>Invoice Details:</h5>
-                            <p><strong>Invoice ID:</strong> {{ sale.id }}</p>
-                            <p><strong>Date:</strong> {{ sale.date[:10] }}</p>
-                            <p><strong>Time:</strong> {{ sale.date[11:19] }}</p>
+                            <p><strong>Invoice ID:</strong> {{ sale['id'] }}</p>
+                            <p><strong>Date:</strong> {{ sale['date'][:10] }}</p>
+                            <p><strong>Time:</strong> {{ sale['date'][11:19] }}</p>
                         </div>
                     </div>
                 </div>
@@ -55,14 +55,14 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for item in sale.items %}
+                            {% for item in sale['items'] %}
                             <tr>
-                                <td>{{ item.medicine_name }}</td>
-                                <td>{{ item.quantity }}</td>
-                                <td>₹{{ "%.2f"|format(item.price) }}</td>
-                                <td>{{ item.gst_rate }}%</td>
-                                <td>₹{{ "%.2f"|format(item.gst_amount) }}</td>
-                                <td>₹{{ "%.2f"|format(item.total) }}</td>
+                                <td>{{ item['medicine_name'] }}</td>
+                                <td>{{ item['quantity'] }}</td>
+                                <td>₹{{ "%.2f"|format(item['price']) }}</td>
+                                <td>{{ item['gst_rate'] }}%</td>
+                                <td>₹{{ "%.2f"|format(item['gst_amount']) }}</td>
+                                <td>₹{{ "%.2f"|format(item['total']) }}</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -74,21 +74,21 @@
                         <table class="table table-sm">
                             <tr>
                                 <td><strong>Subtotal:</strong></td>
-                                <td class="text-end">₹{{ "%.2f"|format(sale.subtotal) }}</td>
+                                <td class="text-end">₹{{ "%.2f"|format(sale['subtotal']) }}</td>
                             </tr>
                             <tr>
                                 <td><strong>Total GST:</strong></td>
-                                <td class="text-end">₹{{ "%.2f"|format(sale.total_gst) }}</td>
+                                <td class="text-end">₹{{ "%.2f"|format(sale['total_gst']) }}</td>
                             </tr>
-                            {% if sale.discount > 0 %}
+                            {% if sale['discount'] > 0 %}
                             <tr>
                                 <td><strong>Discount:</strong></td>
-                                <td class="text-end">-₹{{ "%.2f"|format(sale.discount) }}</td>
+                                <td class="text-end">-₹{{ "%.2f"|format(sale['discount']) }}</td>
                             </tr>
                             {% endif %}
                             <tr class="table-primary">
                                 <td><strong>Total Amount:</strong></td>
-                                <td class="text-end"><strong>₹{{ "%.2f"|format(sale.total_amount) }}</strong></td>
+                                <td class="text-end"><strong>₹{{ "%.2f"|format(sale['total_amount']) }}</strong></td>
                             </tr>
                         </table>
                     </div>
